@@ -1,0 +1,73 @@
+{
+ "positiv": 2413,
+ "terrasun": 5885,
+ "hand_written": 63,
+ "generated": 5823,
+ "counted": {
+  "terrasun: reserved or sold": 5,
+  "photos: only agency logos or missing photos": 15,
+  "duplicates: exact, same agency": 120,
+  "duplicates: exact, both agencies": 1451,
+  "duplicates: exact, both agencies, town named differently": 205,
+  "duplicates: same price, rooms, town and photo, both agencies": 464,
+  "duplicates: near-identical, both agencies": 204,
+  "duplicates: confirmed by hand": 3
+ },
+ "hand_refs_gone": [
+  "MI-651448-492579",
+  "MI-618230-451604",
+  "MI-651450-492579",
+  "MI-637881-618048",
+  "MI-651425-492579",
+  "MI-651452-492579",
+  "MI-571648-524261",
+  "MI-651451-492579",
+  "NCS-54304",
+  "MI-651460-180665",
+  "NCS-84067",
+  "MI-523133-490944",
+  "MI-578973-454458",
+  "MI-651434-492579",
+  "MI-422118-180665",
+  "MI-649470-67899",
+  "MI-651459-180665",
+  "MI-651421-492579",
+  "MI-623096-459775",
+  "MI-67691-67689",
+  "MI-386713-166976",
+  "VA0220",
+  "MI-651420-492579",
+  "OD0001",
+  "NCS-28330",
+  "MI-651424-492579"
+ ],
+ "regions": {
+  "cbn": 965,
+  "cbs": 1081,
+  "alc": 377,
+  "cca": 489,
+  "cds": 1660,
+  "alm": 184,
+  "mal": 357,
+  "bcn": 250,
+  "val": 119,
+  "mad": 251,
+  "tfe": 89,
+  "oth": 1
+ },
+ "types": {
+  "apartment": 2791,
+  "bungalow": 461,
+  "duplex": 243,
+  "villa": 1514,
+  "penthouse": 413,
+  "townhouse": 217,
+  "plot": 54,
+  "studio": 7,
+  "commercial": 123
+ },
+ "status": {
+  "new": 4213,
+  "resale": 1610
+ }
+}

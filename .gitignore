@@ -1,0 +1,14 @@
+# Only the two website folders and the daily update go to GitHub.
+# Everything else in this folder (dissertation, personal documents, other tasks) is ignored.
+/*
+!/.gitignore
+!/.github/
+!/320-sunny-estate-website/
+!/320-sunny-estate-website-2/
+
+# Built pages are made again by the daily update, so they are not stored.
+/320-sunny-estate-website/site/
+/320-sunny-estate-website-2/site/
+
+.DS_Store
+__pycache__/

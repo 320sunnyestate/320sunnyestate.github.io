@@ -1,0 +1,70 @@
+# Nataliya's website (Website 2) on GitHub Pages: https://320sunnyestate.github.io
+#
+# Every morning it reads Positiv House, Terrasun and the Real Estate Leader properties again,
+# removes sold, reserved and withdrawn homes, adds new ones, checks new photos for other agencies'
+# logos and branding, rebuilds the website in four languages and publishes it.
+# A change pushed to the repository (for example new text) only rebuilds and publishes, without re-reading the agencies.
+# The "Run workflow" button in the Actions tab runs the full update by hand.
+name: Update and publish the website
+on:
+  schedule:
+    - cron: '0 4 * * *'   # every day at 04:00 UTC (05:00 in Spain in winter)
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: website
+  cancel-in-progress: false
+env:
+  SITE_FOLDER: 320-sunny-estate-website-2
+  DATA: 320-sunny-estate-website/data
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Read both agencies and the hand-added properties (every page)
+        if: github.event_name != 'push'
+        run: python3 320-sunny-estate-website/sync/fetch_sources.py "$DATA" --max-age 0.9 --workers 6
+      - name: Check new photos for agency logos, branding and missing pictures
+        if: github.event_name != 'push'
+        run: |
+          sudo apt-get install -y -qq tesseract-ocr > /dev/null
+          pip install --quiet pillow
+          python3 320-sunny-estate-website/sync/check_images.py "$DATA"
+      - name: Merge, remove duplicates and write the four languages
+        if: github.event_name != 'push'
+        run: python3 320-sunny-estate-website/sync/merge.py "$DATA"
+      - name: Save the new data
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "listings-bot"
+          git config user.email "listings-bot@users.noreply.github.com"
+          git add "$DATA"
+          git commit -m "Daily listings update [skip ci]" || true
+          git push
+      - name: Build the website
+        run: node build.js
+        working-directory: ${{ env.SITE_FOLDER }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.SITE_FOLDER }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

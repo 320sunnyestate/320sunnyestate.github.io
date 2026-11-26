@@ -19,7 +19,7 @@ const SRC = require('./data/source.json');
 const OUT = path.join(__dirname, 'site');
 const ALT_PHOTO = false;
 const LANGS = ['en', 'es', 'uk', 'ru'];
-const UPDATED = '2026-11-05';
+const UPDATED = new Date().toISOString().slice(0, 10); // the day the pages were built, so search engines see daily updates
 const SITE = cfg.siteUrl.replace(/\/$/, '');
 
 const TOWNS = {

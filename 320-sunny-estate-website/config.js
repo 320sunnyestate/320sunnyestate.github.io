@@ -5,7 +5,7 @@ module.exports = {
   brand: '320 Sunny Estate',
   agent: 'Nataliya Kashkanova',
   // Public address of the site, no trailing slash. Change this when the domain is connected.
-  siteUrl: 'https://320sunnyestate.github.io',
+  siteUrl: 'https://320sunnyestate.com',
 
   phone: '+34 614 499 703',
   whatsapp: '34614499703', // digits only with country code

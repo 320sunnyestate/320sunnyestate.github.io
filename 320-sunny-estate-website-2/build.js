@@ -252,7 +252,7 @@ function requestForm(lang, depth, { type = 'question', ref = '', compact = false
   <input type="hidden" name="_next" value="${SITE}/${lang}/thanks.html">
   <input type="hidden" name="page_lang" value="${lang}">
   <input type="hidden" name="page_url" value="">
-  <p class="hp"><label>Company <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" aria-hidden="true" style="display:none">
   <div class="field full"><label for="${id}-type">${esc(f.type)}</label><select id="${id}-type" name="request_type">${types}</select></div>
   <div class="field"><label for="${id}-name">${esc(f.name)} <span class="req">*</span></label><input id="${id}-name" name="name" autocomplete="name" required></div>
   <div class="field"><label for="${id}-phone">${esc(f.phone)} <span class="req">*</span></label><input id="${id}-phone" name="phone" type="tel" autocomplete="tel" required></div>

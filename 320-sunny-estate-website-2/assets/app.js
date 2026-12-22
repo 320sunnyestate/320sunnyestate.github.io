@@ -218,7 +218,6 @@
         return fetch(url, { method: 'POST', headers: { Accept: 'application/json' }, body: body })
           .then(function (r) { return r.json().then(function (d) { if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status); }); });
       };
-      var spam = f.elements._honey && f.elements._honey.value;
       var w3 = new FormData();
       new FormData(f).forEach(function (v, k) { if (k.charAt(0) !== '_' && k !== 'redirect' && k !== 'access_key') w3.append(k, v); });
       w3.append('access_key', S.t.w3);
@@ -254,13 +253,13 @@
           a.textContent = x[1]; box.appendChild(a);
         });
       };
-      (spam ? Promise.resolve() : post('https://api.web3forms.com/submit', w3))
+      post('https://api.web3forms.com/submit', w3)
         .then(function () {
           f.classList.add('sent');
           status.className = 'form-status ok'; status.textContent = S.t.ok;
           btn.hidden = true;
           // Sent by email; the visitor can also send the same request to Nataliya's WhatsApp in one tap.
-          if (!spam) showButtons([['wa', S.t.waToo, 'btn']]);
+          showButtons([['wa', S.t.waToo, 'btn']]);
         })
         .catch(function () {
           status.className = 'form-status err'; status.textContent = S.t.err;

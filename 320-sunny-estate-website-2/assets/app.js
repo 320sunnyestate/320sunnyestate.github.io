@@ -222,6 +222,23 @@
         .catch(function () {
           status.className = 'form-status err'; status.textContent = S.t.err;
           btn.disabled = false; btn.firstChild.textContent = S.t.send + ' ';
+          // Backup: the same request, ready to send by WhatsApp or email in one tap.
+          var lines = [];
+          $$('input, select, textarea', f).forEach(function (el) {
+            if (!el.name || el.name.charAt(0) === '_' || el.type === 'hidden' || el.type === 'checkbox' || !el.value.trim()) return;
+            if (el.closest('[hidden]') || (el.type === 'radio' && !el.checked)) return;
+            var fld = el.closest('.field'), lab = fld && fld.querySelector(el.type === 'radio' ? 'legend' : 'label, span');
+            var val = el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : el.type === 'radio' ? el.parentNode.textContent.trim() : el.value.trim();
+            lines.push((lab ? lab.textContent.replace('*', '').trim() : el.name) + ': ' + val);
+          });
+          lines.push(location.href);
+          var text = lines.join('\n'), box = $('.form-backup', f);
+          if (!box) { box = document.createElement('p'); box.className = 'form-backup'; status.parentNode.insertBefore(box, status.nextSibling); }
+          box.innerHTML = '';
+          [['https://wa.me/' + S.t.wa + '?text=' + encodeURIComponent(text), S.t.viaWa],
+           ['mailto:' + S.t.mail + '?subject=' + encodeURIComponent(document.title) + '&body=' + encodeURIComponent(text), S.t.viaMail]].forEach(function (x) {
+            var a = document.createElement('a'); a.href = x[0]; a.textContent = x[1]; a.className = 'btn ghost'; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a);
+          });
         });
     });
   });

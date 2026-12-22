@@ -222,7 +222,13 @@
       var w3 = new FormData();
       new FormData(f).forEach(function (v, k) { if (k.charAt(0) !== '_' && k !== 'redirect' && k !== 'access_key') w3.append(k, v); });
       w3.append('access_key', S.t.w3);
-      w3.append('subject', f.elements._subject ? f.elements._subject.value : document.title);
+      // A different subject for every request, so Gmail shows each one as a new email instead of
+      // stacking them into one conversation.
+      var pick = function (n) { var el = f.elements[n]; if (!el) return ''; if (el.tagName === 'SELECT') return el.options[el.selectedIndex].text;
+        var on = $$('input[name="' + n + '"]:checked', f)[0]; return on ? on.parentNode.textContent.trim() : (el.value || '').trim(); };
+      var when = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      w3.append('subject', ['New request', pick('name'), pick('request_type'), pick('contact_by') && 'reply by ' + pick('contact_by'), when]
+        .filter(Boolean).join(' · ') + ' (320 Sunny Estate)');
       w3.append('from_name', '320 Sunny Estate website');
       // The request as plain text, for the WhatsApp and email buttons.
       var requestText = function () {

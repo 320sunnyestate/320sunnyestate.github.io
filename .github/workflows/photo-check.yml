@@ -1,0 +1,26 @@
+# One-off check (started by hand): reads faint and slanted writing in the last Terrasun photos.
+# Split over 6 computers; results come back as downloads.
+name: Photo watermark check
+on: workflow_dispatch
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      matrix: { shard: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: 320-sunny-estate-website/sync/photo-check
+      - name: Read the photos
+        working-directory: 320-sunny-estate-website/sync/photo-check
+        run: |
+          sudo apt-get install -y -qq tesseract-ocr > /dev/null
+          pip install -q pillow
+          timeout 85m python3 read.py to-read.txt results-${{ matrix.shard }}.jsonl ${{ matrix.shard }} 6 || true
+          echo "read $(wc -l < results-${{ matrix.shard }}.jsonl)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: photo-check-${{ matrix.shard }}
+          path: 320-sunny-estate-website/sync/photo-check/results-${{ matrix.shard }}.jsonl

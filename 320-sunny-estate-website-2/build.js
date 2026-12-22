@@ -199,7 +199,7 @@ function footer(lang, depth) {
   </div>
 </footer>
 ${fl}
-<script>window.SUNNY=${JSON.stringify({ lang, numLocale: t.numLocale, t: { fav: t.cta.fav, unfav: t.cta.unfav, copied: t.cta.copied, sending: t.cta.sending, send: t.cta.send, ok: t.form.ok, err: t.form.err, required: t.form.required, viaWa: ({en:'Send it by WhatsApp',es:'Enviar por WhatsApp',uk:'Надіслати у WhatsApp',ru:'Отправить в WhatsApp'})[lang], viaMail: ({en:'Send it by email',es:'Enviar por email',uk:'Надіслати email',ru:'Отправить по email'})[lang], wa: cfg.whatsapp, mail: cfg.email, w3: cfg.web3formsKey, results: { one: t.filters.results(1), few: t.filters.results(2), many: t.filters.results(5), other: t.filters.results(lang === 'uk' || lang === 'ru' ? 5 : 2) } } })};</script>
+<script>window.SUNNY=${JSON.stringify({ lang, numLocale: t.numLocale, t: { fav: t.cta.fav, unfav: t.cta.unfav, copied: t.cta.copied, sending: t.cta.sending, send: t.cta.send, ok: t.form.ok, err: t.form.err, required: t.form.required, viaWa: ({en:'Send it by WhatsApp',es:'Enviar por WhatsApp',uk:'Надіслати у WhatsApp',ru:'Отправить в WhatsApp'})[lang], viaMail: ({en:'Send it by email',es:'Enviar por email',uk:'Надіслати email',ru:'Отправить по email'})[lang], waToo: ({en:'Send it on WhatsApp too',es:'Enviarlo también por WhatsApp',uk:'Надіслати також у WhatsApp',ru:'Отправить также в WhatsApp'})[lang], wa: cfg.whatsapp, mail: cfg.email, w3: cfg.web3formsKey, results: { one: t.filters.results(1), few: t.filters.results(2), many: t.filters.results(5), other: t.filters.results(lang === 'uk' || lang === 'ru' ? 5 : 2) } } })};</script>
 <script src="${up(depth)}assets/app.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;

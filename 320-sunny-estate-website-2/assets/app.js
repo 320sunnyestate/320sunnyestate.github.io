@@ -224,32 +224,43 @@
       w3.append('access_key', S.t.w3);
       w3.append('subject', f.elements._subject ? f.elements._subject.value : document.title);
       w3.append('from_name', '320 Sunny Estate website');
+      // The request as plain text, for the WhatsApp and email buttons.
+      var requestText = function () {
+        var lines = [];
+        $$('input, select, textarea', f).forEach(function (el) {
+          if (!el.name || el.name.charAt(0) === '_' || el.type === 'hidden' || el.type === 'checkbox' || !el.value.trim()) return;
+          if (el.closest('[hidden]') || (el.type === 'radio' && !el.checked)) return;
+          var fld = el.closest('.field'), lab = fld && fld.querySelector(el.type === 'radio' ? 'legend' : 'label, span');
+          var val = el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : el.type === 'radio' ? el.parentNode.textContent.trim() : el.value.trim();
+          lines.push((lab ? lab.textContent.replace('*', '').trim() : el.name) + ': ' + val);
+        });
+        lines.push(location.href);
+        return lines.join('\n');
+      };
+      var showButtons = function (list) {
+        var text = requestText(), box = $('.form-backup', f);
+        if (!box) { box = document.createElement('p'); box.className = 'form-backup'; status.parentNode.insertBefore(box, status.nextSibling); }
+        box.innerHTML = '';
+        list.forEach(function (x) {
+          var a = document.createElement('a'); a.target = '_blank'; a.rel = 'noopener'; a.className = x[2] || 'btn ghost';
+          a.href = x[0] === 'wa' ? 'https://wa.me/' + S.t.wa + '?text=' + encodeURIComponent(text)
+            : 'mailto:' + S.t.mail + '?subject=' + encodeURIComponent(document.title) + '&body=' + encodeURIComponent(text);
+          a.textContent = x[1]; box.appendChild(a);
+        });
+      };
       (spam ? Promise.resolve() : post('https://api.web3forms.com/submit', w3))
         .then(function () {
           f.classList.add('sent');
           status.className = 'form-status ok'; status.textContent = S.t.ok;
           btn.hidden = true;
+          // Sent by email; the visitor can also send the same request to Nataliya's WhatsApp in one tap.
+          if (!spam) showButtons([['wa', S.t.waToo, 'btn']]);
         })
         .catch(function () {
           status.className = 'form-status err'; status.textContent = S.t.err;
           btn.disabled = false; btn.firstChild.textContent = S.t.send + ' ';
           // Backup: the same request, ready to send by WhatsApp or email in one tap.
-          var lines = [];
-          $$('input, select, textarea', f).forEach(function (el) {
-            if (!el.name || el.name.charAt(0) === '_' || el.type === 'hidden' || el.type === 'checkbox' || !el.value.trim()) return;
-            if (el.closest('[hidden]') || (el.type === 'radio' && !el.checked)) return;
-            var fld = el.closest('.field'), lab = fld && fld.querySelector(el.type === 'radio' ? 'legend' : 'label, span');
-            var val = el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : el.type === 'radio' ? el.parentNode.textContent.trim() : el.value.trim();
-            lines.push((lab ? lab.textContent.replace('*', '').trim() : el.name) + ': ' + val);
-          });
-          lines.push(location.href);
-          var text = lines.join('\n'), box = $('.form-backup', f);
-          if (!box) { box = document.createElement('p'); box.className = 'form-backup'; status.parentNode.insertBefore(box, status.nextSibling); }
-          box.innerHTML = '';
-          [['https://wa.me/' + S.t.wa + '?text=' + encodeURIComponent(text), S.t.viaWa],
-           ['mailto:' + S.t.mail + '?subject=' + encodeURIComponent(document.title) + '&body=' + encodeURIComponent(text), S.t.viaMail]].forEach(function (x) {
-            var a = document.createElement('a'); a.href = x[0]; a.textContent = x[1]; a.className = 'btn ghost'; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a);
-          });
+          showButtons([['wa', S.t.viaWa], ['mail', S.t.viaMail]]);
         });
     });
   });

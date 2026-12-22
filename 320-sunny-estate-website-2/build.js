@@ -146,9 +146,9 @@ function header(lang, page, depth, hero = false) {
   const t = T[lang];
   const L = (p) => `${up(depth - 1)}${p}`;
   const items = [['properties.html', t.nav.properties], ['areas.html', t.nav.areas], ['buying-guide.html', t.nav.guide], ['about.html', t.nav.about]];
-  const cur = (p) => (page === p || (p === 'properties.html' && page.startsWith('property/'))) ? ' aria-current="page"' : '';
+  const cur = (p) => (page === p || (p === 'properties.html' && page.startsWith('property/')) || (p === 'areas.html' && page.startsWith('areas/'))) ? ' aria-current="page"' : '';
   const langLinks = LANGS.map((l) => `<a href="${up(depth)}${l}/${page}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${T[l].short}</a>`).join('');
-  return `<body data-lang="${lang}" data-page="${page.startsWith('property/') ? 'property' : page.replace('.html', '')}"${hero ? ' class="has-hero"' : ''}>
+  return `<body data-lang="${lang}" data-page="${page.startsWith('property/') ? 'property' : page.startsWith('areas/') ? 'town' : page.replace('.html', '')}"${hero ? ' class="has-hero"' : ''}>
 <a class="skip" href="#main">${esc(t.skip)}</a>
 <header class="site-header">
   <div class="header-row">
@@ -361,7 +361,7 @@ function homePage(lang) {
 <section class="towns">
   <div class="wrap towns-head"><div><h2>${esc(h.areasTitle)}</h2><p>${esc(h.areasSub)}</p></div>
     <div class="rail-btns"><button type="button" data-rail="-1" aria-label="${esc(x.prev)}">${ICON.back}</button><button type="button" data-rail="1" aria-label="${esc(x.next)}">${ICON.arrow}</button></div></div>
-  <div class="rail" id="towns-rail" tabindex="0">${towns.map((o) => `<a class="town" href="properties.html?town=${encodeURIComponent(o.k)}"><span class="town-img"><img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="town-name">${esc(townName(o.k, lang))}</span><span class="town-count">${esc(t.filters.results(o.n))}</span></a>`).join('')}</div>
+  <div class="rail" id="towns-rail" tabindex="0">${towns.map((o) => `<a class="town" href="${townHref(o.k, depth)}"><span class="town-img"><img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="town-name">${esc(townName(o.k, lang))}</span><span class="town-count">${esc(t.filters.results(o.n))}</span></a>`).join('')}</div>
 </section>
 <section class="request-band">
   <img src="${esc(srcImg('NC0571TM', 4))}" alt="" loading="lazy" referrerpolicy="no-referrer">
@@ -508,7 +508,7 @@ function propertyPage(l, lang) {
 
 const moreTowns = (lang) => Object.keys(byTown).filter((k) => ['cbn', 'cbs', 'alc'].includes(byTown[k][0].region) && !AREA_KEYS.includes(k))
   .sort((a, b) => townName(a, lang).localeCompare(townName(b, lang), T[lang].numLocale))
-  .map((k) => `<a href="properties.html?town=${encodeURIComponent(k)}">${esc(townName(k, lang))} (${byTown[k].length})</a>`).join('');
+  .map((k) => `<a href="${townHref(k, 1)}">${esc(townName(k, lang))} (${byTown[k].length})</a>`).join('');
 
 // ---------- areas grouped by region ----------
 const CB_REGIONS = ['cbn', 'cbs', 'alc'];
@@ -519,7 +519,7 @@ const regionTowns = (r, lang) => {
   const c = {};
   for (const l of byRegion[r] || []) c[l.town] = (c[l.town] || 0) + 1;
   return Object.keys(c).sort((a, b) => townName(a, lang).localeCompare(townName(b, lang), T[lang].numLocale))
-    .map((k) => `<a href="properties.html?region=${r}&amp;town=${encodeURIComponent(k)}">${esc(townName(k, lang))} (${c[k]})</a>`).join('');
+    .map((k) => `<a href="${TOWN_PAGE[k] ? townHref(k, 1) : `properties.html?region=${r}&amp;town=${encodeURIComponent(k)}`}">${esc(townName(k, lang))} (${c[k]})</a>`).join('');
 };
 const regionJump = (lang, cls) => {
   const a = T[lang].areas;
@@ -544,7 +544,7 @@ function areasPage(lang) {
     return `<article class="area reveal" id="${key.toLowerCase().replace(/[^a-z]+/g, '-')}">
       <figure class="arch">${ls[0] ? `<img src="${esc(hi(ls[0].imgs[0]))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</figure>
       <div><h3 class="town-title">${esc(name)}</h3><p>${esc(text)}</p>
-      ${ls.length ? `<p class="area-meta">${esc(t.filters.results(ls.length))} · ${esc(t.spec.from)} ${fmtPrice(min, lang)}</p><a class="line-link dark" href="properties.html?town=${encodeURIComponent(key)}">${esc(a.see)} ${esc(townName(key, lang))} ${ICON.arrow}</a>` : ''}</div>
+      ${ls.length ? `<p class="area-meta">${esc(t.filters.results(ls.length))} · ${esc(t.spec.from)} ${fmtPrice(min, lang)}</p><a class="line-link dark" href="${townHref(key, 1)}">${esc(a.see)} ${esc(townName(key, lang))} ${ICON.arrow}</a>` : ''}</div>
     </article>`;
   }).join('')}
     <article class="area-other"><h3 class="town-title small">${esc(a.moreTowns)}</h3><p class="town-links">${moreTowns(lang)}</p></article>
@@ -561,6 +561,87 @@ ${OTHER_REGIONS().map((r) => {
   </article></div>
 </section>`;
   }).join('')}` + footer(lang, depth);
+}
+
+// ---------- town pages: one page per main town, with its own text, the town's properties and questions answered from live data ----------
+const TOWN_PAGES = (() => {
+  const f = path.join(ONE, 'data', 'town-pages.json');
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).filter((tp) => (byTown[tp.key] || []).length >= 3) : [];
+})();
+const TOWN_PAGE = Object.fromEntries(TOWN_PAGES.map((tp) => [tp.key, tp]));
+const townHref = (key, depth) => TOWN_PAGE[key] ? `${up(depth - 1)}areas/${TOWN_PAGE[key].slug}.html` : `${up(depth - 1)}properties.html?town=${encodeURIComponent(key)}`;
+const TP = {
+  en: { h1: 'Property for sale {in}', title: 'Property for sale {in}: apartments and villas from {p}', desc: '{res} for sale {in}, {region}: apartments, villas and new builds from {p}. Nataliya Kashkanova helps you buy in English, Spanish, Ukrainian or Russian. 0% commission for buyers.', lead: '{res} for sale, from {p}. Updated every day.', about: 'Living {in}', glance: 'At a glance', count: 'Properties for sale', from: 'Prices from', median: 'Typical price', nb: 'New builds', rs: 'Resale', types: 'Most common types', homes: 'Homes for sale {in}', seeAll: 'See all properties {in} ({n})', faq: 'Buying property {in}: questions', nearby: 'Other towns in the region', all: 'All areas', ask: 'Looking for a home {in}?', askSub: 'Tell Nataliya your budget and wishes. She will send you a selection, including homes that are not online yet.',
+    qApt: 'How much does an apartment cost {in}?', aApt: 'Right now, apartments {in} on our site start at {min}, and half of them cost less than {med} ({res}, updated {date}).', qVilla: 'How much does a villa cost {in}?', aVilla: 'Right now, villas {in} on our site start at {min}, and half of them cost less than {med} ({res}, updated {date}).', qNew: 'Are there new-build homes {in}?', aNew: 'Yes: {res} {in} on our site are new builds, from {min}. Nataliya arranges viewings with the developers and checks the licences before you sign.', qHelp: 'Can I get help in my own language?', aHelp: 'Yes. Nataliya Kashkanova speaks English, Spanish, Ukrainian and Russian. She arranges viewings {in}, in person or by video, and stays with you until the notary. Buyers pay 0% commission.' },
+  es: { h1: 'Pisos y casas en venta {in}', title: 'Pisos y casas en venta {in} desde {p}', desc: '{res} en venta {in}, {region}: pisos, villas y obra nueva desde {p}. Nataliya Kashkanova te ayuda a comprar en español, inglés, ucraniano o ruso. 0% de comisión para el comprador.', lead: '{res} en venta, desde {p}. Actualizado cada día.', about: 'Vivir {in}', glance: 'En cifras', count: 'Viviendas en venta', from: 'Precios desde', median: 'Precio típico', nb: 'Obra nueva', rs: 'Segunda mano', types: 'Tipos más habituales', homes: 'Viviendas en venta {in}', seeAll: 'Ver todas las viviendas {in} ({n})', faq: 'Comprar vivienda {in}: preguntas', nearby: 'Otras localidades de la zona', all: 'Todas las zonas', ask: '¿Buscas vivienda {in}?', askSub: 'Cuéntale a Nataliya tu presupuesto y lo que buscas. Te enviará una selección, también con viviendas que aún no están en internet.',
+    qApt: '¿Cuánto cuesta un piso {in}?', aApt: 'Ahora mismo, los pisos {in} en nuestra web empiezan en {min}, y la mitad cuesta menos de {med} ({res}, actualizado el {date}).', qVilla: '¿Cuánto cuesta una villa {in}?', aVilla: 'Ahora mismo, las villas {in} en nuestra web empiezan en {min}, y la mitad cuesta menos de {med} ({res}, actualizado el {date}).', qNew: '¿Hay obra nueva {in}?', aNew: 'Sí: {res} {in} en nuestra web son de obra nueva, desde {min}. Nataliya organiza las visitas con los promotores y revisa las licencias antes de que firmes.', qHelp: '¿Puedo recibir ayuda en mi idioma?', aHelp: 'Sí. Nataliya Kashkanova habla español, inglés, ucraniano y ruso. Organiza visitas {in}, en persona o por vídeo, y te acompaña hasta la notaría. El comprador paga 0% de comisión.' },
+  uk: { h1: 'Нерухомість {in}', title: 'Нерухомість {in}: квартири та вілли від {p}', desc: 'Квартири, вілли та новобудови на продаж {in}, {region}: {res} від {p}. Наталія Кашканова допоможе купити українською, російською, англійською чи іспанською. 0% комісії для покупця.', lead: 'На продаж: {res}, від {p}. Оновлюється щодня.', about: 'Життя {in}', glance: 'Коротко в цифрах', count: 'Об’єктів на продаж', from: 'Ціни від', median: 'Типова ціна', nb: 'Новобудови', rs: 'Вторинне житло', types: 'Найпоширеніші типи', homes: 'Нерухомість на продаж {in}', seeAll: 'Дивитися всі об’єкти {in} ({n})', faq: 'Купівля нерухомості {in}: запитання', nearby: 'Інші міста регіону', all: 'Усі райони', ask: 'Шукаєте житло {in}?', askSub: 'Розкажіть Наталії про бюджет і побажання. Вона надішле добірку, зокрема об’єкти, яких ще немає в інтернеті.',
+    qApt: 'Скільки коштує квартира {in}?', aApt: 'Зараз квартири {in} на нашому сайті коштують від {min}, а половина з них — дешевше ніж {med} ({res}, оновлено {date}).', qVilla: 'Скільки коштує вілла {in}?', aVilla: 'Зараз вілли {in} на нашому сайті коштують від {min}, а половина з них — дешевше ніж {med} ({res}, оновлено {date}).', qNew: 'Чи є новобудови {in}?', aNew: 'Так: новобудов {in} на нашому сайті — {res}, від {min}. Наталія організовує перегляди із забудовниками та перевіряє ліцензії до підписання.', qHelp: 'Чи можна отримати допомогу рідною мовою?', aHelp: 'Так. Наталія Кашканова говорить українською, російською, англійською та іспанською. Вона організовує перегляди {in} — наживо або по відео — і супроводжує вас до нотаріуса. Покупець платить 0% комісії.' },
+  ru: { h1: 'Недвижимость {in}', title: 'Недвижимость {in}: квартиры и виллы от {p}', desc: 'Квартиры, виллы и новостройки на продажу {in}, {region}: {res} от {p}. Наталья Кашканова поможет купить на русском, украинском, английском или испанском. 0% комиссии для покупателя.', lead: 'В продаже: {res}, от {p}. Обновляется каждый день.', about: 'Жизнь {in}', glance: 'Коротко в цифрах', count: 'Объектов в продаже', from: 'Цены от', median: 'Типичная цена', nb: 'Новостройки', rs: 'Вторичное жильё', types: 'Самые частые типы', homes: 'Недвижимость на продажу {in}', seeAll: 'Смотреть все объекты {in} ({n})', faq: 'Покупка недвижимости {in}: вопросы', nearby: 'Другие города региона', all: 'Все районы', ask: 'Ищете жильё {in}?', askSub: 'Расскажите Наталье о бюджете и пожеланиях. Она пришлёт подборку, в том числе объекты, которых ещё нет в интернете.',
+    qApt: 'Сколько стоит квартира {in}?', aApt: 'Сейчас квартиры {in} на нашем сайте стоят от {min}, а половина из них — дешевле {med} ({res}, обновлено {date}).', qVilla: 'Сколько стоит вилла {in}?', aVilla: 'Сейчас виллы {in} на нашем сайте стоят от {min}, а половина из них — дешевле {med} ({res}, обновлено {date}).', qNew: 'Есть ли новостройки {in}?', aNew: 'Да: новостроек {in} на нашем сайте — {res}, от {min}. Наталья организует просмотры с застройщиками и проверяет лицензии до подписания.', qHelp: 'Можно ли получить помощь на родном языке?', aHelp: 'Да. Наталья Кашканова говорит на русском, украинском, английском и испанском. Она организует просмотры {in} — вживую или по видео — и сопровождает вас до нотариуса. Покупатель платит 0% комиссии.' },
+};
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; };
+const townGroup = (r) => (CB_REGIONS.includes(r) ? 'cb' : r);
+
+function townPage(tp, lang) {
+  const t = T[lang], s = TP[lang], depth = 2, page = `areas/${tp.slug}.html`;
+  const ls = [...byTown[tp.key]].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.order - b.order);
+  const region = ls[0].region, name = (tp.name && tp.name[lang]) || townName(tp.key, lang), IN = tp.in[lang];
+  const min = Math.min(...ls.map((l) => l.price)), P = (n) => fmtPrice(n, lang);
+  const date = new Date(UPDATED + 'T12:00:00Z').toLocaleDateString(t.numLocale, { day: 'numeric', month: 'long', year: 'numeric' });
+  const v = { in: IN, p: P(min), res: t.filters.results(ls.length), n: ls.length, region: t.region[region], name, date };
+  const newb = ls.filter((l) => l.status === 'new'), resale = ls.filter((l) => l.status !== 'new');
+  const types = {};
+  for (const l of ls) types[l.type] = (types[l.type] || 0) + 1;
+  const topTypes = Object.entries(types).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const faq = [];
+  const priceQ = (list, q, a) => { if (list.length >= 3) faq.push([fill(q, v), fill(a, { ...v, min: P(Math.min(...list.map((l) => l.price))), med: P(median(list.map((l) => l.price))), res: t.filters.results(list.length) })]); };
+  priceQ(ls.filter((l) => ['apartment', 'penthouse', 'studio', 'duplex'].includes(l.type)), s.qApt, s.aApt);
+  priceQ(ls.filter((l) => l.type === 'villa'), s.qVilla, s.aVilla);
+  if (newb.length) faq.push([fill(s.qNew, v), fill(s.aNew, { ...v, res: t.filters.results(newb.length), min: P(Math.min(...newb.map((l) => l.price))) })]);
+  faq.push([s.qHelp, fill(s.aHelp, v)]);
+  const nearby = TOWN_PAGES.filter((o) => o.key !== tp.key && townGroup(byTown[o.key][0].region) === townGroup(region));
+  const shown = ls.slice(0, 12);
+  const glance = [[s.count, ls.length], [s.from, P(min)], [s.median, P(median(ls.map((l) => l.price)))], [s.nb, newb.length], [s.rs, resale.length]];
+  return head(lang, {
+    title: `${fill(s.title, v)} | ${cfg.brand}`, desc: fill(s.desc, v), page, depth, image: ls[0].imgs[0],
+    jsonld: [crumbs(lang, [[t.nav.home, 'index.html'], [t.nav.areas, 'areas.html'], [name, page]]),
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@context': 'https://schema.org', '@type': 'ItemList', name: fill(s.homes, v), numberOfItems: ls.length, itemListElement: shown.map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: pageUrl(lang, `property/${l.slug}.html`), name: l.t[lang] })) }],
+  }) + header(lang, page, depth, true) + pageHead(fill(s.h1, v), fill(s.lead, v), hi(ls[0].imgs[0])) + `
+<section class="prose town-about">
+  <div class="wrap prose-wrap">
+    <p class="crumbs"><a href="../index.html">${esc(t.nav.home)}</a> › <a href="../areas.html">${esc(t.nav.areas)}</a> › <span>${esc(name)}</span></p>
+    <h2>${esc(fill(s.about, v))}</h2>
+    ${tp.text[lang].map((p) => `<p>${esc(p)}</p>`).join('')}
+    <h2>${esc(s.glance)}</h2>
+    <dl class="costs">${glance.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}<div><dt>${esc(s.types)}</dt><dd>${topTypes.map(([k, n]) => `${esc(t.type[k])} (${n})`).join(', ')}</dd></div></dl>
+    <p class="note">${esc(t.region[region])} · ${esc(date)}</p>
+  </div>
+</section>
+<section class="collection">
+  <div class="wrap">
+    <div class="towns-head"><h2>${esc(fill(s.homes, v))}</h2><a class="line-link dark" href="../properties.html?town=${encodeURIComponent(tp.key)}">${esc(fill(s.seeAll, v))} ${ICON.arrow}</a></div>
+    <div class="cards">${shown.map((l) => card(l, lang, depth)).join('')}</div>
+    <p class="more-wrap"><a class="btn" href="../properties.html?town=${encodeURIComponent(tp.key)}">${esc(fill(s.seeAll, v))} ${ICON.arrow}</a></p>
+  </div>
+</section>
+<section class="prose">
+  <div class="wrap prose-wrap">
+    <h2>${esc(fill(s.faq, v))}</h2>
+    <div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+    ${nearby.length ? `<h2>${esc(s.nearby)}</h2><p class="town-links">${nearby.map((o) => `<a href="${o.slug}.html">${esc((o.name && o.name[lang]) || townName(o.key, lang))} (${byTown[o.key].length})</a>`).join('')}</p>` : ''}
+    <p class="btn-row"><a class="btn ghost dark" href="../areas.html">${esc(s.all)}</a></p>
+  </div>
+</section>
+<section class="request-band">
+  <img src="${esc(hi(ls[Math.min(1, ls.length - 1)].imgs[0]))}" alt="" loading="lazy" referrerpolicy="no-referrer">
+  <div class="wrap request-grid">
+    <div><h2>${esc(fill(s.ask, v))}</h2><p class="lead">${esc(s.askSub)}</p><p>${esc(t.contactDirect)}:</p>${contactLinks(lang)}</div>
+    ${requestForm(lang, depth, { type: 'search', compact: true, id: 'town-request' })}
+  </div>
+</section>` + footer(lang, depth);
 }
 
 function guidePage(lang) {
@@ -673,7 +754,7 @@ function notFoundRoot() {
 }
 
 function sitemaps() {
-  const pages = ['index.html', 'properties.html', 'areas.html', 'buying-guide.html', 'about.html', 'contact.html', ...listings.map((l) => `property/${l.slug}.html`), 'privacy.html', 'legal.html'];
+  const pages = ['index.html', 'properties.html', 'areas.html', 'buying-guide.html', 'about.html', 'contact.html', ...TOWN_PAGES.map((tp) => `areas/${tp.slug}.html`), ...listings.map((l) => `property/${l.slug}.html`), 'privacy.html', 'legal.html'];
   for (const lang of LANGS) {
     const urls = pages.map((p) => `<url><loc>${pageUrl(lang, p)}</loc><lastmod>${UPDATED}</lastmod>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${pageUrl(l, p)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/></url>`);
     write(`sitemap-${lang}.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>`);
@@ -721,8 +802,9 @@ for (const lang of LANGS) {
   write(`${lang}/thanks.html`, simplePage(lang, 'thanks.html', 'thanks', `<p class="btn-row"><a class="btn" href="properties.html">${esc(T[lang].thanks.back)}</a></p>`, { noindex: true }));
   write(`${lang}/privacy.html`, simplePage(lang, 'privacy.html', 'privacy', legalBody(lang, 'privacy')));
   write(`${lang}/legal.html`, simplePage(lang, 'legal.html', 'legal', legalBody(lang, 'legal')));
+  for (const tp of TOWN_PAGES) write(`${lang}/areas/${tp.slug}.html`, townPage(tp, lang));
   for (const l of listings) write(`${lang}/property/${l.slug}.html`, propertyPage(l, lang));
-  count += 9 + listings.length;
+  count += 9 + TOWN_PAGES.length + listings.length;
 }
 write('index.html', rootIndex());
 write('404.html', notFoundRoot());

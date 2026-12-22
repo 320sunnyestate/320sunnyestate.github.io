@@ -190,3 +190,4 @@ Both agencies were downloaded again in full, and both websites were rebuilt from
 ## Contact form, 22 December 2026
 
 - FormSubmit stopped delivering (its server timed out, Cloudflare error 522). Requests now go by **Web3Forms** (web3forms.com, account 320sunnydays@gmail.com, free 250 a month, key in `config.js`), with FormSubmit as automatic second try. If both fail, the visitor gets "Send it by WhatsApp" and "Send it by email" buttons with the request already written.
+- Later the same day: FormSubmit answered "sent" without delivering, so it was removed. The form now uses Web3Forms only; if it fails, the WhatsApp/email buttons appear. `app.js` and `style.css` carry a version tag (`?v=…`) so browsers load the new copy after each update. Three test messages sent from the live site were accepted by Web3Forms (HTTP 200).

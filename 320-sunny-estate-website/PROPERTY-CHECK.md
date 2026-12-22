@@ -176,3 +176,12 @@ Both agencies were downloaded again in full, and both websites were rebuilt from
 - **First round, 5 price differences and 28 homes wrongly left out.** The Terrasun reader took the crossed-out old price on reduced homes, and read a "reserved" label from another home in the "similar properties" box. Both are fixed in `sync/fetch_sources.py`. A hand-written listing that is for sale again now comes back (`sync/merge.py`), so the Torrevieja lagoon apartments are shown again.
 - **Second round, no problems.** Every shown property is live, at the same price: Positiv House 2,315, Terrasun 3,536, Real Estate Leader 8. Every live listing is either shown or a documented duplicate of one that is. The only exclusions are 5 homes reserved or sold, and the listings whose photos all carry another agency's watermark.
 - **Withdrawn pages.** The downloader now treats a page that redirects to an agency's general listings as withdrawn. The hand-added Real Estate Leader pages are checked daily too (`manual()`).
+
+## Faint and slanted watermarks, 22 December 2026
+
+- **New check.** All 66,321 photos shown on the website were read again with Apple's text recognition, this time with strong contrast (so pale watermarks stand out) and tilted 40° each way (so diagonal writing becomes level). It also looked for one word repeated across a picture, which is how watermarks usually look. A test on the "TOWN" photo found the word more than 30 times.
+- **Checked by eye.** 1,098 photos had some writing; floor plans, legal notes and shop or appliance names (cafés, Siemens, Chanel books, "Velaro Dining" restaurant sign, generic "REAL ESTATE" shop sign in a render) are fine and stay. The rest were looked at one by one.
+- **Blocked (40 photos):** Gendo AI watermark (N9953), KARAT watermark (NP-81454), GC Studio logo (SP1850, SP1851), an "amay" company flag with its website (N5904, N6403 and a copy), a Golden Hills "Sales office" sign with phone and email (SP1562, SP1563).
+- **Removed homes (3):** watermarked on every photo: TN-25777 ("Realty"), NC9166YM (BergaGonzález) and BN-71451 (WARPOINT, its only 2 photos).
+- **Terrasun photos not yet read:** about 2,400 Terrasun photos could not be downloaded from the office Mac (Terrasun refused the connection after the long check). They are read on GitHub's computers by the one-off workflow `.github/workflows/photo-check.yml`.
+- **Website:** 5,967 properties.

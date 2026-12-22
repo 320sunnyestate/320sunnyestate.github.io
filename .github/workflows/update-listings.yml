@@ -51,7 +51,8 @@ jobs:
           git config user.email "listings-bot@users.noreply.github.com"
           git add "$DATA"
           git commit -m "Daily listings update [skip ci]" || true
-          git push
+          # Changes may have been saved by hand while this ran: take them in first, then save.
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 20; done
       - name: Build the website
         run: node build.js
         working-directory: ${{ env.SITE_FOLDER }}

@@ -10,6 +10,7 @@ module.exports = {
   phone: '+34 614 499 703',
   whatsapp: '34614499703', // digits only with country code
   email: '320sunnydays@gmail.com',
+  web3formsKey: '1e865b8b-7339-4c11-a015-3d59b98c6573', // public key for the contact form (web3forms.com)
   instagram: '320sunnyestate',
   officeAddress: '',  // e.g. 'Calle ..., 03001 Alicante'
 

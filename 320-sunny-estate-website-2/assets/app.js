@@ -211,9 +211,20 @@
       if (bad) { status.className = 'form-status err'; status.textContent = S.t.required + ': ' + (bad.closest('.field, .consent').querySelector('label, span') || {}).textContent; bad.focus(); return; }
       btn.disabled = true; btn.firstChild.textContent = S.t.sending + ' ';
       status.className = 'form-status'; status.textContent = '';
-      // Sent by FormSubmit (formsubmit.co) to the business email given in the form's address.
-      fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) })
-        .then(function (r) { return r.json().then(function (d) { if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status); }); })
+      // Sent to the business email by Web3Forms (web3forms.com); if that fails, by FormSubmit (formsubmit.co);
+      // if both fail, the visitor gets WhatsApp and email buttons with the request filled in.
+      var post = function (url, body) {
+        return fetch(url, { method: 'POST', headers: { Accept: 'application/json' }, body: body })
+          .then(function (r) { return r.json().then(function (d) { if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status); }); });
+      };
+      var spam = f.elements._honey && f.elements._honey.value;
+      var w3 = new FormData();
+      new FormData(f).forEach(function (v, k) { if (k.charAt(0) !== '_') w3.append(k, v); });
+      w3.append('access_key', S.t.w3);
+      w3.append('subject', f.elements._subject ? f.elements._subject.value : document.title);
+      w3.append('from_name', '320 Sunny Estate website');
+      (spam ? Promise.resolve() : post('https://api.web3forms.com/submit', w3)
+        .catch(function () { return post(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), new FormData(f)); }))
         .then(function () {
           f.classList.add('sent');
           status.className = 'form-status ok'; status.textContent = S.t.ok;

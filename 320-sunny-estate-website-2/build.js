@@ -750,7 +750,9 @@ location.replace(pick+'/index.html'+location.search);})();
 function notFoundRoot() {
   return simplePage('en', '404.html', 'notFound', `<p class="btn-row">${LANGS.map((l) => `<a class="btn ghost dark" href="/${l}/properties.html" lang="${l}">${T[l].nav.properties}</a>`).join(' ')}</p>`, { noindex: true })
     .replace(/(href|src)="\.\.\//g, '$1="/')
-    .replace(/(href|action)="(?![a-z]+:|\/|#)([^"]+)"/g, '$1="/en/$2"');
+    .replace(/(href|action)="(?![a-z]+:|\/|#)([^"]+)"/g, '$1="/en/$2"')
+    // A mistyped address such as "torrevieja.html/" or "areas/torrevieja" goes to the real page instead of "Page not found".
+    .replace('<head>', `<head>\n<script>(function(){var p=location.pathname,n=p;if(/\\.html\\/+$/.test(p))n=p.replace(/\\/+$/,'');else if(/[^\\/.]+\\/?$/.test(p)&&!/\\/(en|es|uk|ru)\\/?$/.test(p))n=p.replace(/\\/+$/,'')+'.html';if(n!==p)location.replace(n+location.search+location.hash)})();</script>`);
 }
 
 function sitemaps() {

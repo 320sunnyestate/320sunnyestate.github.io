@@ -5,6 +5,9 @@ const fs = require('fs');
 const path = require('path');
 const ONE = path.join(__dirname, '..', '320-sunny-estate-website');
 const cfg = require(path.join(ONE, 'config'));
+// Version tag for app.js and style.css, so browsers load the new copy right after each update.
+const ASSET_V = require('crypto').createHash('md5').update(
+  fs.readFileSync(path.join(__dirname, 'assets', 'app.js')) + fs.readFileSync(path.join(__dirname, 'assets', 'style.css'))).digest('hex').slice(0, 8);
 const T = require(path.join(ONE, 'i18n'));
 const LISTINGS = require(path.join(ONE, 'data', 'listings')).concat(require(path.join(ONE, 'data', 'listings-more.json')));
 const SRC = require(path.join(ONE, 'data', 'source.json'));
@@ -132,7 +135,7 @@ ${alt}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="${up(depth)}assets/style.css">
+<link rel="stylesheet" href="${up(depth)}assets/style.css?v=${ASSET_V}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 </head>`;
 }
@@ -197,7 +200,7 @@ function footer(lang, depth) {
 </footer>
 ${fl}
 <script>window.SUNNY=${JSON.stringify({ lang, numLocale: t.numLocale, t: { fav: t.cta.fav, unfav: t.cta.unfav, copied: t.cta.copied, sending: t.cta.sending, send: t.cta.send, ok: t.form.ok, err: t.form.err, required: t.form.required, viaWa: ({en:'Send it by WhatsApp',es:'Enviar por WhatsApp',uk:'Надіслати у WhatsApp',ru:'Отправить в WhatsApp'})[lang], viaMail: ({en:'Send it by email',es:'Enviar por email',uk:'Надіслати email',ru:'Отправить по email'})[lang], wa: cfg.whatsapp, mail: cfg.email, w3: cfg.web3formsKey, results: { one: t.filters.results(1), few: t.filters.results(2), many: t.filters.results(5), other: t.filters.results(lang === 'uk' || lang === 'ru' ? 5 : 2) } } })};</script>
-<script src="${up(depth)}assets/app.js" defer></script>
+<script src="${up(depth)}assets/app.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
 }
@@ -240,7 +243,9 @@ function requestForm(lang, depth, { type = 'question', ref = '', compact = false
   const contactBy = Object.entries(f.contactOpts).map(([k, v], i) => `<label class="pill"><input type="radio" name="contact_by" value="${k}"${i === 0 ? ' checked' : ''}><span>${esc(v)}</span></label>`).join('');
   const replyLang = LANGS.map((l) => `<option value="${l}"${l === lang ? ' selected' : ''}>${LANG_NAMES[l]}</option>`).join('');
   const budget = f.budgetOpts.map((b) => `<option>${esc(b)}</option>`).join('');
-  return `<form class="request-form${compact ? ' compact' : ''}" id="${id}" name="request" method="POST" action="https://formsubmit.co/${esc(cfg.email)}" novalidate>
+  return `<form class="request-form${compact ? ' compact' : ''}" id="${id}" name="request" method="POST" action="https://api.web3forms.com/submit" novalidate>
+  <input type="hidden" name="access_key" value="${esc(cfg.web3formsKey)}">
+  <input type="hidden" name="redirect" value="${SITE}/${lang}/thanks.html">
   <input type="hidden" name="_subject" value="New request from the website (320 Sunny Estate)">
   <input type="hidden" name="_template" value="table">
   <input type="hidden" name="_captcha" value="false">
@@ -649,7 +654,7 @@ function rootIndex() {
 ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l, 'index.html')}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${SITE}/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=${ASSET_V}">
 <script>
 (function(){var l=(navigator.languages||[navigator.language||'en']).map(function(x){return String(x).slice(0,2).toLowerCase()});
 var pick='en';for(var i=0;i<l.length;i++){if(['en','es','uk','ru'].indexOf(l[i])>-1){pick=l[i];break}}

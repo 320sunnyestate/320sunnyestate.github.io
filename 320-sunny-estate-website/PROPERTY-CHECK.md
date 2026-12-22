@@ -185,3 +185,8 @@ Both agencies were downloaded again in full, and both websites were rebuilt from
 - **Removed homes (3):** watermarked on every photo: TN-25777 ("Realty"), NC9166YM (BergaGonzález) and BN-71451 (WARPOINT, its only 2 photos).
 - **Terrasun photos not yet read:** about 2,400 Terrasun photos could not be downloaded from the office Mac (Terrasun refused the connection after the long check). They are read on GitHub's computers by the one-off workflow `.github/workflows/photo-check.yml`.
 - **Website:** 5,967 properties.
+- **Finished the same day:** the last 682 Terrasun photos were downloaded by GitHub (Terrasun refused the office Mac) and read here: nothing new. One more photo blocked: a Valencia street with an "OLIVARES" agency sign (`pereprodazh-apartamenti-valencia-centro_727846`). 492 photos are now listed as "branded".
+
+## Contact form, 22 December 2026
+
+- FormSubmit stopped delivering (its server timed out, Cloudflare error 522). Requests now go by **Web3Forms** (web3forms.com, account 320sunnydays@gmail.com, free 250 a month, key in `config.js`), with FormSubmit as automatic second try. If both fail, the visitor gets "Send it by WhatsApp" and "Send it by email" buttons with the request already written.

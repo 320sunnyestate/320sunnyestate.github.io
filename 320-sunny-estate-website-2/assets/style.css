@@ -203,7 +203,7 @@ body:not(.has-hero) .site-header:not(.scrolled) .sun-mark { color: var(--rose-de
 .request-form .full { grid-column: 1 / -1; }
 @media (max-width: 560px) { .request-form { grid-template-columns: 1fr; } }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 0; margin: 0; padding: 0; }
-.field[hidden] { display: none; }
+.field[hidden], .btn[hidden] { display: none; }
 .field label, .field legend { font: 400 .72rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--mist); padding: 0; }
 .req { color: var(--err); }
 input, select, textarea { font: 300 1rem var(--sans); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: .55em 0; width: 100%; min-width: 0; }

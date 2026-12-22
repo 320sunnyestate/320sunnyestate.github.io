@@ -4,7 +4,7 @@ name: Photo watermark check
 on: workflow_dispatch
 jobs:
   read:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
@@ -13,8 +13,9 @@ jobs:
       - name: Read the photos
         working-directory: 320-sunny-estate-website/sync/photo-check
         run: |
-          swiftc -O main.swift -o wm
-          ./wm to-read.txt 3 "0,40,-40" > results.jsonl
+          sudo apt-get install -y -qq tesseract-ocr > /dev/null
+          pip install -q pillow
+          python3 read.py to-read.txt results.jsonl
           echo "read $(wc -l < results.jsonl), failed $(grep -c '"e"' results.jsonl)"
           mkdir look && i=0
           while read -r u; do i=$((i+1)); curl -s -m 60 -A "Mozilla/5.0" -o "look/$i.jpg" "$u"; echo "$i $u" >> look/index.txt; done < to-look.txt

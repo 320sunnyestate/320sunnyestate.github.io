@@ -566,7 +566,7 @@ ${OTHER_REGIONS().map((r) => {
 // ---------- town pages: one page per main town, with its own text, the town's properties and questions answered from live data ----------
 const TOWN_PAGES = (() => {
   const f = path.join(ONE, 'data', 'town-pages.json');
-  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).filter((tp) => (byTown[tp.key] || []).length >= 3) : [];
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).filter((tp) => (byTown[tp.key] || []).length >= 1) : [];
 })();
 const TOWN_PAGE = Object.fromEntries(TOWN_PAGES.map((tp) => [tp.key, tp]));
 const townHref = (key, depth) => TOWN_PAGE[key] ? `${up(depth - 1)}areas/${TOWN_PAGE[key].slug}.html` : `${up(depth - 1)}properties.html?town=${encodeURIComponent(key)}`;
@@ -582,7 +582,6 @@ const TP = {
 };
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; };
-const townGroup = (r) => (CB_REGIONS.includes(r) ? 'cb' : r);
 
 function townPage(tp, lang) {
   const t = T[lang], s = TP[lang], depth = 2, page = `areas/${tp.slug}.html`;
@@ -601,7 +600,7 @@ function townPage(tp, lang) {
   priceQ(ls.filter((l) => l.type === 'villa'), s.qVilla, s.aVilla);
   if (newb.length) faq.push([fill(s.qNew, v), fill(s.aNew, { ...v, res: t.filters.results(newb.length), min: P(Math.min(...newb.map((l) => l.price))) })]);
   faq.push([s.qHelp, fill(s.aHelp, v)]);
-  const nearby = TOWN_PAGES.filter((o) => o.key !== tp.key && townGroup(byTown[o.key][0].region) === townGroup(region));
+  const nearby = TOWN_PAGES.filter((o) => o.key !== tp.key && byTown[o.key][0].region === region).sort((a, b) => byTown[b.key].length - byTown[a.key].length).slice(0, 24);
   const shown = ls.slice(0, 12);
   const glance = [[s.count, ls.length], [s.from, P(min)], [s.median, P(median(ls.map((l) => l.price)))], [s.nb, newb.length], [s.rs, resale.length]];
   return head(lang, {

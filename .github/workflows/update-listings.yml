@@ -14,6 +14,7 @@ on:
     branches: [main]
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 concurrency:
@@ -56,6 +57,12 @@ jobs:
       - name: Build the website
         run: node build.js
         working-directory: ${{ env.SITE_FOLDER }}
+      - name: Email the owner about towns that have no description yet (one GitHub issue per town)
+        run: node notify-towns.js
+        working-directory: ${{ env.SITE_FOLDER }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        continue-on-error: true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

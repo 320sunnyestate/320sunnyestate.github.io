@@ -35,6 +35,11 @@ NOUN = {
 CYR_TOWN = {'Естепона': 'Estepona', 'Оріуела Коста': 'Orihuela Costa', 'Пальма-де-Майорка': 'Palma de Mallorca', 'Барселона': 'Barcelona', 'Льорет-де-Мар': 'Lloret de Mar', 'Кастельон-де-ла-Плана': 'Castellón de la Plana', 'Албал': 'Albal', 'Бадалона': 'Badalona', 'Віланова-і-ла-Желтру': 'Vilanova i la Geltrú', 'Гава': 'Gavà', 'Есплугес-де-Льобрегат': 'Esplugues de Llobregat', 'Кубельєс': 'Cubelles', 'Оспіталет-де-Льобрегат': "L'Hospitalet de Llobregat", 'Премія-де-Дальт': 'Premià de Dalt', 'Сабадель': 'Sabadell', 'Ситжес': 'Sitges', 'Тайа': 'Teià'}
 CYR_PROV = {'Майорка': 'Mallorca', 'Барселона': 'Barcelona', 'Валенсія': 'Valencia'}
 TOWN_NAMES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'town-names.json')))
+# Corrected Ukrainian and Russian spellings are kept with the town descriptions and win over the automatic ones.
+_tp = f'{DATA}/town-pages.json'
+PAGE_NAMES = {t['key']: t.get('name') or {} for t in json.load(open(_tp, encoding='utf8'))} if os.path.exists(_tp) else {}
+# Places the agencies file under the wrong province: their real region on the website.
+TOWN_REGION = {'las-ledas': 'oth', 'formentera': 'oth', 'monachil': 'oth', 'beniel': 'cca', 'calasparra': 'cca', 'santiago-de-la-ribera': 'cca', 'san-anton': 'alc', 'madrid': 'mad'}
 
 
 def slug(s):
@@ -73,13 +78,16 @@ def cyr(name, uk):
 
 
 def town_cyr(name):
-    k = TOWN_NAMES.get(name)
-    return (k['uk'], k['ru']) if k else (cyr(name, True), cyr(name, False))
+    k = TOWN_NAMES.get(name) or {}
+    p = PAGE_NAMES.get(name) or {}
+    return p.get('uk') or k.get('uk') or cyr(name, True), p.get('ru') or k.get('ru') or cyr(name, False)
 
 
 def region(prov, town):
     p = slug(prov)
     t = slug(town)
+    if t in TOWN_REGION:
+        return TOWN_REGION[t]
     if p == 'alicante':
         return 'cbn' if t in NORTH else 'alc' if t in CENTRE else 'cbs'
     return PROVINCE.get(p) or ('cds' if t == 'san-roque' else 'oth')

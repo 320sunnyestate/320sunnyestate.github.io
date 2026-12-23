@@ -40,6 +40,8 @@ const TOWNS = {
   'Benahavís': { uk: 'Бенаавіс', ru: 'Бенаавис' }, 'Las Lagunas de Mijas': { uk: 'Лас-Лагунас-де-Міхас', ru: 'Лас-Лагунас-де-Михас' },
 };
 Object.assign(TOWNS, require(path.join(ONE, 'data', 'towns-more.json')));
+// Corrected Ukrainian and Russian spellings are kept with the town descriptions.
+for (const tp of require(path.join(ONE, 'data', 'town-pages.json'))) if (tp.name && (tp.name.uk || tp.name.ru)) TOWNS[tp.key] = { ...TOWNS[tp.key], ...(tp.name.uk && { uk: tp.name.uk }), ...(tp.name.ru && { ru: tp.name.ru }) };
 const AREA_KEYS = ['Torrevieja', 'Alicante', 'San Juan de Alicante', 'Benidorm', 'Finestrat', 'Calpe', 'Villajoyosa', 'Relleu'];
 const PROVINCE = { cbn: 'Alicante', cbs: 'Alicante', alc: 'Alicante', val: 'Valencia', cds: 'Málaga' };
 const LANG_NAMES = { uk: 'Українська', ru: 'Русский', en: 'English', es: 'Español' };

@@ -1,0 +1,14 @@
+# Sends one test of the "New town needs a description" email. Run by hand only (Actions tab, "Run workflow").
+name: Test the new-town email
+on: workflow_dispatch
+permissions:
+  issues: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh issue create --title "New town needs a description: TEST (nothing to do)" --body "This is a test of the email that arrives when a new town appears on the website. Nothing to do: if you can read this in your inbox, the notification works. @320sunnyestate"

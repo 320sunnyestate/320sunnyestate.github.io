@@ -1,0 +1,54 @@
+# Emails the owner when a town on the website has no description yet.
+# GitHub always emails the owner when a scheduled run fails, so this run fails ON PURPOSE, with the town's name,
+# until the town is described in 320-sunny-estate-website/data/town-pages.json. The website itself is not affected.
+name: NEW TOWN on the website needs a description
+on:
+  schedule:
+    - cron: '30 8 * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test email (yes)
+        default: ''
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Compare towns with descriptions
+    runs-on: ubuntu-latest
+    outputs:
+      towns: ${{ steps.c.outputs.towns }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: 320-sunny-estate-website/data/town-pages.json
+          sparse-checkout-cone-mode: false
+      - id: c
+        env:
+          TEST: ${{ inputs.test }}
+        run: |
+          if [ "$TEST" = "yes" ]; then echo 'towns=["TEST (nothing to do)"]' >> "$GITHUB_OUTPUT"; exit 0; fi
+          curl -sf --retry 5 --retry-all-errors --max-time 60 -o index.json https://320sunnyestate.com/en/index.json
+          node -e '
+            const fs = require("fs");
+            const known = new Set(JSON.parse(fs.readFileSync("320-sunny-estate-website/data/town-pages.json", "utf8")).map((t) => t.key));
+            const items = JSON.parse(fs.readFileSync("index.json", "utf8")).items;
+            const missing = [...new Set(items.map((i) => i[2]))].filter((t) => t && !known.has(t)).sort();
+            console.log(items.length + " homes, towns without a description: " + (missing.join(", ") || "none"));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "towns=" + JSON.stringify(missing.slice(0, 50)) + "\n");
+          '
+  town:
+    name: "New town: ${{ matrix.town }}"
+    needs: check
+    if: needs.check.outputs.towns != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        town: ${{ fromJSON(needs.check.outputs.towns) }}
+    steps:
+      - env:
+          TOWN: ${{ matrix.town }}
+        run: |
+          echo "::error::$TOWN is on the website without a description. Ask Claude to write it. The website itself works normally."
+          exit 1

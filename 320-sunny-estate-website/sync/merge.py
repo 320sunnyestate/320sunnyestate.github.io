@@ -171,6 +171,8 @@ def text(x):
     return t, d
 
 
+# Homes without a photo we may show get this mark; build.js shows a "Photos on request" picture for them.
+REQUEST = 'photos-on-request'
 rep = collections.Counter()
 items = []
 for line in open(f'{DATA}/raw-positiv.jsonl'):
@@ -186,9 +188,7 @@ for line in open(f'{DATA}/raw-positiv.jsonl'):
     dist = x['distances'] or {}
     beach = dist.get('beach') or dist.get('distance_to_beach_m')
     beach = int(beach) if isinstance(beach, (int, float)) and 0 < beach <= 5000 else None
-    if not x['images']:
-        rep['positiv: no photos'] += 1
-        continue
+    x['images'] = x['images'] or [REQUEST]
     if not float(x['price'] or 0):
         rep['positiv: no price'] += 1
         continue
@@ -224,9 +224,7 @@ for line in open(f'{DATA}/raw-terrasun.jsonl'):
     if x['flags']:
         rep['terrasun: reserved or sold'] += 1
         continue
-    if not x['imgs']:
-        rep['terrasun: no photos'] += 1
-        continue
+    x['imgs'] = x['imgs'] or [REQUEST]
     if not tp[0].strip() and len(tp) < 2 or x['type'] == 'Найдорожчі':
         rep['terrasun: page without a property'] += 1
         continue
@@ -303,14 +301,12 @@ if os.path.exists(BLOCK_PATH):
     BLOCKED = set(_b.get('logos', [])) | set(_b.get('missing', [])) | set(_b.get('branded', []))
     # Suppliers whose photos all carry their own logo, too faint for the text reader: the letters that start their references.
     _sup = set(_b.get('suppliers', []))
-    _n = len(items)
-    items = [x for x in items if re.match(r'[A-Za-z]*', x['ref']).group(0).upper() not in _sup]
-    rep['supplier with a logo in its photos'] += _n - len(items)
     for x in items:
-        x['imgs'] = [u for u in x['imgs'] if u not in BLOCKED]
-    _n = len(items)
-    items = [x for x in items if x['imgs']]
-    rep['photos: only agency logos or missing photos'] += _n - len(items)
+        own = re.match(r'[A-Za-z]*', x['ref']).group(0).upper() in _sup
+        x['imgs'] = [] if own else [u for u in x['imgs'] if u not in BLOCKED]
+        if not x['imgs'] or x['imgs'] == [REQUEST]:
+            x['imgs'] = [REQUEST]
+            rep['shown with "Photos on request"'] += 1
 
 # Listings written by hand keep their own text; their refs are not generated again.
 src_old = json.load(open(f'{DATA}/source.json'))
@@ -326,7 +322,7 @@ for r in claimed:
 # Duplicates: exact match first (same size, rooms and price in one province), then a close match across the two agencies.
 TOWN_GROUP = {'orihuela-costa': 'orihuela', 'playa-flamenca': 'orihuela', 'la-zenia': 'orihuela', 'cabo-roig': 'orihuela', 'villamartin': 'orihuela', 'campoamor': 'orihuela', 'punta-prima': 'torrevieja', 'la-mata': 'torrevieja', 'javea-xabia': 'javea', 'xabia': 'javea'}
 tgroup = lambda t: TOWN_GROUP.get(slug(t), slug(t))
-rank = lambda x: (len(x['imgs']), x['src'] == 'p')
+rank = lambda x: (x['imgs'] != [REQUEST], len(x['imgs']), x['src'] == 'p')
 same_town, across = {}, {}
 fuzzy = collections.defaultdict(list)
 
@@ -340,7 +336,7 @@ _hcache = {}
 def photo_hashes(x):
     if x['ref'] not in _hcache:
         hs = [_checked.get(_hkey(u)) for u in (x.get('pimgs') or x['imgs'])[:16]]
-        _hcache[x['ref']] = [int(h, 16) for h in hs if h and h not in ('logo', 'missing')]
+        _hcache[x['ref']] = [int(h, 16) for h in hs if h and h not in ('logo', 'missing', 'branded')]
     return _hcache[x['ref']]
 
 

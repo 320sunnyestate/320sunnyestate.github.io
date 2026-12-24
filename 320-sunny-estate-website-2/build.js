@@ -11,13 +11,15 @@ const ASSET_V = require('crypto').createHash('md5').update(
 const T = require(path.join(ONE, 'i18n'));
 const LISTINGS = require(path.join(ONE, 'data', 'listings')).concat(require(path.join(ONE, 'data', 'listings-more.json')));
 const SRC = require(path.join(ONE, 'data', 'source.json'));
+// Homes whose photos may not be shown get a "Photos on request" picture; write() puts in the one for the page's language.
+const REQUEST = 'photos-on-request';
 // Never show agency logo pictures, photos with another agency's branding, or photos that no longer exist.
 {
   const f = path.join(ONE, 'data', 'blocked-images.json');
   if (fs.existsSync(f)) {
     const b = JSON.parse(fs.readFileSync(f, 'utf8'));
     const blocked = new Set([...(b.logos || []), ...(b.missing || []), ...(b.branded || [])]);
-    for (const s of Object.values(SRC)) if (s.imgs) s.imgs = s.imgs.filter((u) => !blocked.has(u));
+    for (const s of Object.values(SRC)) if (s.imgs && s.imgs.length) { s.imgs = s.imgs.filter((u) => !blocked.has(u)); if (!s.imgs.length) s.imgs = [REQUEST]; }
   }
 }
 const X = require('./i18n2');
@@ -65,6 +67,7 @@ const num = (s) => { const m = String(s ?? '').replace(/[.\s]/g, '').match(/\d+/
 const fmtPrice = (n, lang) => new Intl.NumberFormat(T[lang].numLocale, { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(n);
 const range = (a) => { const v = a.filter((x) => x != null); if (!v.length) return null; const lo = Math.min(...v), hi2 = Math.max(...v); return lo === hi2 ? String(lo) : `${lo}–${hi2}`; };
 
+const realPhotos = (r) => SRC[r].imgs.length && SRC[r].imgs[0] !== REQUEST;
 const listings = LISTINGS.filter((l) => l.refs.some((r) => SRC[r] && SRC[r].imgs.length)).map((l, i) => {
   l = { ...l, refs: l.refs.filter((r) => SRC[r]) };
   const units = l.refs.map((r) => {
@@ -72,14 +75,20 @@ const listings = LISTINGS.filter((l) => l.refs.some((r) => SRC[r] && SRC[r].imgs
     if (!s) throw new Error('Unknown ref ' + r);
     return { ref: r, price: num(s.price), beds: num(s.beds), baths: num(s.baths), area: num(s.area), plot: num(s.plot), from: !!s.from };
   }).sort((a, b) => a.price - b.price);
-  const imgSrc = SRC[l.imgFrom || l.refs.find((r) => SRC[r].imgs.length) || l.refs[0]];
+  const imgSrc = SRC[l.imgFrom || l.refs.find(realPhotos) || l.refs[0]], req = !imgSrc.imgs.length || imgSrc.imgs[0] === REQUEST;
   return {
     ...l, id: 'SE-' + String(101 + i), units, price: units[0].price, from: units.length > 1 || units[0].from,
     beds: range(units.map((u) => u.beds)), bedsMax: Math.max(0, ...units.map((u) => u.beds || 0)),
     baths: range(units.map((u) => u.baths)), area: range(units.map((u) => u.area)),
-    plot: units.length === 1 ? units[0].plot : null, imgs: [...new Set(imgSrc.imgs)].slice(0, 12), order: i,
+    plot: units.length === 1 ? units[0].plot : null, imgs: req ? [`${SITE}/assets/${REQUEST}.jpg`] : [...new Set(imgSrc.imgs)].slice(0, 12), req, order: req ? 1e6 + i : i,
   };
-});
+}).sort((a, b) => a.req - b.req); // homes without photos come last, so they are never a cover picture
+const PHOTO_REQ = {
+  en: ['Photos on request', 'We cannot show the photos of this home here. Write to Nataliya and she will send you what is available.', 'Ask for photos on WhatsApp', 'Hello! Please send me photos of this home:'],
+  es: ['Fotos a petición', 'No podemos mostrar aquí las fotos de esta vivienda. Escribe a Nataliya y te enviará las que haya disponibles.', 'Pedir fotos por WhatsApp', '¡Hola! Envíame fotos de esta vivienda, por favor:'],
+  uk: ['Фото за запитом', 'Ми не можемо показати тут фотографії цього об’єкта. Напишіть Наталії, і вона надішле вам ті, що є.', 'Попросити фото у WhatsApp', 'Вітаю! Надішліть, будь ласка, фото цього об’єкта:'],
+  ru: ['Фото по запросу', 'Мы не можем показать здесь фотографии этого объекта. Напишите Наталье, и она пришлёт вам те, что есть.', 'Попросить фото в WhatsApp', 'Здравствуйте! Пришлите, пожалуйста, фото этого объекта:'],
+};
 const bySlug = Object.fromEntries(listings.map((l) => [l.slug, l]));
 
 const byTown = {}, byRegion = {}, TWINS = {};
@@ -281,7 +290,7 @@ const agentLd = (lang) => ({
 });
 const crumbs = (lang, list) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: pageUrl(lang, p) })) });
 const listingLd = (l, lang) => ({
-  '@context': 'https://schema.org', '@type': 'RealEstateListing', name: l.t[lang], description: l.d[lang], url: pageUrl(lang, `property/${l.slug}.html`), image: l.imgs.slice(0, 6), datePosted: UPDATED, inLanguage: lang,
+  '@context': 'https://schema.org', '@type': 'RealEstateListing', name: l.t[lang], description: l.d[lang], url: pageUrl(lang, `property/${l.slug}.html`), ...(!l.req && { image: l.imgs.slice(0, 6) }), datePosted: UPDATED, inLanguage: lang,
   offers: { '@type': 'Offer', price: l.price, priceCurrency: 'EUR', availability: 'https://schema.org/InStock', seller: { '@id': SITE + '/#agent' } },
   about: {
     '@type': l.type === 'villa' ? 'SingleFamilyResidence' : 'Apartment',
@@ -435,8 +444,8 @@ function propertyPage(l, lang) {
   const desc = `${l.t[lang]}. ${t.region[l.region]}: ${t.type[l.type].toLowerCase()}, ${t.status[l.status].toLowerCase()}, ${priceStr}. ${l.d[lang]}`.slice(0, 300);
   return head(lang, { title: `${l.t[lang]}${twin} ${p.titleSuffix}, ${priceStr} | ${cfg.brand}`, desc, page, depth, image: l.imgs[0], jsonld: [listingLd(l, lang), crumbs(lang, [[t.nav.home, 'index.html'], [t.nav.properties, 'properties.html'], [l.t[lang], page]])] })
     + header(lang, page, depth, true) + `
-<section class="prop-hero">
-  <img src="${esc(big[0])}" alt="${esc(l.t[lang])}" fetchpriority="high" referrerpolicy="no-referrer">
+<section class="prop-hero${l.req ? ' plain' : ''}">
+  ${l.req ? '' : `<img src="${esc(big[0])}" alt="${esc(l.t[lang])}" fetchpriority="high" referrerpolicy="no-referrer">`}
   <div class="wrap prop-hero-inner">
     <p class="eyebrow">${esc(townName(l.town, lang))} · ${esc(t.region[l.region])} · ${esc(t.status[l.status])}</p>
     <h1>${esc(l.t[lang])}</h1>
@@ -444,7 +453,7 @@ function propertyPage(l, lang) {
   </div>
 </section>
 <dl class="spec-strip"><div class="wrap spec-row">${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}<div><dt>${esc(s.ref)}</dt><dd>${l.id}</dd></div></div></dl>
-<section class="prop-gallery" aria-label="${esc(p.openGallery)}">
+${l.req ? `<section class="photo-request"><div class="wrap"><h2>${esc(PHOTO_REQ[lang][0])}</h2><p>${esc(PHOTO_REQ[lang][1])}</p>${cfg.whatsapp ? `<a class="btn" href="${esc(waLink(PHOTO_REQ[lang][3] + ' ' + waMsg))}" target="_blank" rel="noopener">${esc(PHOTO_REQ[lang][2])}</a>` : ''}</div></section>` : `<section class="prop-gallery" aria-label="${esc(p.openGallery)}">
   <div class="rail" id="prop-rail" tabindex="0">${big.map((src, i) => `<button class="shot" type="button" data-open="${i}" aria-label="${esc(p.photo)} ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>
   <div class="wrap gallery-foot"><span>${big.length} ${esc(x.photos)}</span><div class="rail-btns dark"><button type="button" data-rail="-1" data-rail-target="prop-rail" aria-label="${esc(p.prev)}">${ICON.back}</button><button type="button" data-rail="1" data-rail-target="prop-rail" aria-label="${esc(p.next)}">${ICON.arrow}</button></div></div>
   <template id="gallery-data">${JSON.stringify(big)}</template>
@@ -455,7 +464,7 @@ function propertyPage(l, lang) {
   <img alt="" referrerpolicy="no-referrer">
   <button class="lb-next" type="button" aria-label="${esc(p.next)}">›</button>
   <p class="lb-count"><span data-lb-i>1</span> ${esc(p.of)} ${big.length}</p>
-</div>
+</div>`}
 <section class="prop-body">
   <div class="wrap prop-layout">
     <article class="prop-main">
@@ -592,7 +601,7 @@ function townPage(tp, lang) {
   const ls = [...pageHomes(tp)].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.order - b.order);
   // Island page: first the homes with no town of their own, then one home per town in turn.
   if (tp.region) {
-    const seen = {}, turn = new Map(ls.map((l) => [l, l.town === tp.key ? -1 : (seen[l.town] = (seen[l.town] || 0) + 1)]));
+    const seen = {}, turn = new Map(ls.map((l) => [l, l.req ? 1e6 : l.town === tp.key ? -1 : (seen[l.town] = (seen[l.town] || 0) + 1)]));
     ls.sort((a, b) => turn.get(a) - turn.get(b));
   }
   const region = ls[0].region, name = (tp.name && tp.name[lang]) || townName(tp.key, lang), IN = tp.in[lang];
@@ -793,6 +802,8 @@ function indexJson(lang, alt) {
 }
 
 function write(rel, content) {
+  const g = rel.slice(0, 2);
+  if (LANGS.includes(g) && typeof content === 'string') content = content.split(`${REQUEST}.jpg`).join(`${REQUEST}-${g}.jpg`);
   const f = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, content);

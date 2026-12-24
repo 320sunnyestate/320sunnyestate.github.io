@@ -7926,5 +7926,29 @@
 "Большинство объектов на Тенерифе на этом сайте находятся на юге — от апартаментов рядом с пляжем до вилл с видом на море. Если в объявлении указано только «Тенерифе», спросите у Натальи о точном районе."
 ]
 }
+},
+{
+"key": "Maria de la Salut",
+"slug": "maria-de-la-salut",
+"in": {
+"en": "in Maria de la Salut",
+"es": "en Maria de la Salut",
+"uk": "у Марії-де-ла-Салут",
+"ru": "в Марии-де-ла-Салут"
+},
+"text": {
+"en": [
+"Maria de la Salut is a small inland town in the Pla de Mallorca, the farming plain in the centre of the island. It is a quiet, traditional place among fields and gentle hills, with quiet roads for cycling to neighbouring villages such as Llubí, Ariany and Sineu. A weekly market is held on Fridays. Homes here are mostly village houses and country estates. Palma airport is about 40 minutes away by car."
+],
+"es": [
+"Maria de la Salut es un pequeño pueblo del interior, en el Pla de Mallorca, la llanura agrícola del centro de la isla. Es un lugar tranquilo y tradicional, entre campos y colinas suaves, con carreteras tranquilas para ir en bicicleta a pueblos vecinos como Llubí, Ariany y Sineu. Los viernes hay mercado semanal. Aquí hay sobre todo casas de pueblo y fincas rústicas. El aeropuerto de Palma está a unos 40 minutos en coche."
+],
+"uk": [
+"Марія-де-ла-Салут — невелике містечко в глибині Майорки, на сільськогосподарській рівнині Пла-де-Майорка в центрі острова. Це тихе традиційне місце серед полів і пологих пагорбів, зі спокійними дорогами для велопрогулянок до сусідніх містечок Льюбі, Аріань і Сінеу. Щоп’ятниці тут працює ринок. Продаються переважно сільські будинки та садиби. До аеропорту Пальми — близько 40 хвилин автомобілем."
+],
+"ru": [
+"Мария-де-ла-Салут — небольшой городок в глубине Майорки, на сельскохозяйственной равнине Пла-де-Майорка в центре острова. Это тихое традиционное место среди полей и пологих холмов, со спокойными дорогами для велопрогулок до соседних городков Льюби, Ариань и Синеу. По пятницам здесь работает рынок. Продаются в основном деревенские дома и усадьбы. До аэропорта Пальмы — около 40 минут на машине."
+]
+}
 }
 ]

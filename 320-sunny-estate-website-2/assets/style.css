@@ -454,3 +454,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: 
 .crumbs { font-size: .9rem; color: var(--mist); margin: 0 0 1.5em; }
 .crumbs a { color: inherit; }
 .town-about .prose-wrap > h2:first-of-type { margin-top: 0; }
+
+/* Homes without photos */
+.photo-request { background: var(--pearl); padding: 56px 0; text-align: center; }
+.photo-request h2 { margin: 0 0 10px; }
+.photo-request p { max-width: 560px; margin: 0 auto 22px; }
+.prop-hero.plain { min-height: 56svh; }

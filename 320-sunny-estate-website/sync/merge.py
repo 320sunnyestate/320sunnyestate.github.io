@@ -301,6 +301,11 @@ BLOCK_PATH = f'{DATA}/blocked-images.json'
 if os.path.exists(BLOCK_PATH):
     _b = json.load(open(BLOCK_PATH))
     BLOCKED = set(_b.get('logos', [])) | set(_b.get('missing', [])) | set(_b.get('branded', []))
+    # Suppliers whose photos all carry their own logo, too faint for the text reader: the letters that start their references.
+    _sup = set(_b.get('suppliers', []))
+    _n = len(items)
+    items = [x for x in items if re.match(r'[A-Za-z]*', x['ref']).group(0).upper() not in _sup]
+    rep['supplier with a logo in its photos'] += _n - len(items)
     for x in items:
         x['imgs'] = [u for u in x['imgs'] if u not in BLOCKED]
     _n = len(items)

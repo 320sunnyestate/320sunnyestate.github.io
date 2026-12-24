@@ -1486,5 +1486,8 @@
   "https://terrasun-spain.com/img/pereprodazh-villa-valencia_726428_xl.jpg",
   "https://terrasun-spain.com/img/pereprodazh-villa_1610379_xl.jpg"
  ],
- "_about_branded": "Photos with another agency's name, logo or watermark inside the picture (found by reading the text in every photo and checked by eye)."
+ "_about_branded": "Photos with another agency's name, logo or watermark inside the picture (found by reading the text in every photo and checked by eye).",
+ "suppliers": [
+  "TN"
+ ]
 }

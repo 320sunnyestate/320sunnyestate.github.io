@@ -1,0 +1,25 @@
+# Run by hand: looks for faint logos by averaging photos (see sync/hidden_logos.py).
+name: Photo check, faint logos
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Suppliers to check home by home (letters of the reference, comma separated)
+        default: 'NP'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow numpy
+      - env:
+          FULL: ${{ inputs.full }}
+        run: python3 320-sunny-estate-website/sync/hidden_logos.py 320-sunny-estate-website/data out "$FULL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: averages
+          path: out
+          retention-days: 3

@@ -566,9 +566,11 @@ ${OTHER_REGIONS().map((r) => {
 }
 
 // ---------- town pages: one page per main town, with its own text, the town's properties and questions answered from live data ----------
+// A page with a `region` (Tenerife, the island) covers every home in that region: the agency sometimes gives no town.
+const pageHomes = (tp) => (tp.region ? byRegion[tp.region] : byTown[tp.key]) || [];
 const TOWN_PAGES = (() => {
   const f = path.join(ONE, 'data', 'town-pages.json');
-  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).filter((tp) => (byTown[tp.key] || []).length >= 1) : [];
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).filter((tp) => pageHomes(tp).length >= 1) : [];
 })();
 const TOWN_PAGE = Object.fromEntries(TOWN_PAGES.map((tp) => [tp.key, tp]));
 const townHref = (key, depth) => TOWN_PAGE[key] ? `${up(depth - 1)}areas/${TOWN_PAGE[key].slug}.html` : `${up(depth - 1)}properties.html?town=${encodeURIComponent(key)}`;
@@ -587,9 +589,16 @@ const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.fl
 
 function townPage(tp, lang) {
   const t = T[lang], s = TP[lang], depth = 2, page = `areas/${tp.slug}.html`;
-  const ls = [...byTown[tp.key]].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.order - b.order);
+  const ls = [...pageHomes(tp)].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.order - b.order);
+  // Island page: first the homes with no town of their own, then one home per town in turn.
+  if (tp.region) {
+    const seen = {}, turn = new Map(ls.map((l) => [l, l.town === tp.key ? -1 : (seen[l.town] = (seen[l.town] || 0) + 1)]));
+    ls.sort((a, b) => turn.get(a) - turn.get(b));
+  }
   const region = ls[0].region, name = (tp.name && tp.name[lang]) || townName(tp.key, lang), IN = tp.in[lang];
   const min = Math.min(...ls.map((l) => l.price)), P = (n) => fmtPrice(n, lang);
+  // "Apartments and villas from" must not quote the price of a garage, a plot or a shop.
+  const dwell = ls.filter((l) => !['garage', 'plot', 'commercial'].includes(l.type)), homeMin = dwell.length ? Math.min(...dwell.map((l) => l.price)) : min;
   const date = new Date(UPDATED + 'T12:00:00Z').toLocaleDateString(t.numLocale, { day: 'numeric', month: 'long', year: 'numeric' });
   const v = { in: IN, p: P(min), res: t.filters.results(ls.length), n: ls.length, region: t.region[region], name, date };
   const newb = ls.filter((l) => l.status === 'new'), resale = ls.filter((l) => l.status !== 'new');
@@ -602,11 +611,11 @@ function townPage(tp, lang) {
   priceQ(ls.filter((l) => l.type === 'villa'), s.qVilla, s.aVilla);
   if (newb.length) faq.push([fill(s.qNew, v), fill(s.aNew, { ...v, res: t.filters.results(newb.length), min: P(Math.min(...newb.map((l) => l.price))) })]);
   faq.push([s.qHelp, fill(s.aHelp, v)]);
-  const nearby = TOWN_PAGES.filter((o) => o.key !== tp.key && byTown[o.key][0].region === region).sort((a, b) => byTown[b.key].length - byTown[a.key].length).slice(0, 24);
+  const nearby = TOWN_PAGES.filter((o) => o.key !== tp.key && pageHomes(o)[0].region === region).sort((a, b) => pageHomes(b).length - pageHomes(a).length).slice(0, tp.region ? 60 : 24);
   const shown = ls.slice(0, 12);
   const glance = [[s.count, ls.length], [s.from, P(min)], [s.median, P(median(ls.map((l) => l.price)))], [s.nb, newb.length], [s.rs, resale.length]];
   return head(lang, {
-    title: `${fill(s.title, v)} | ${cfg.brand}`, desc: fill(s.desc, v), page, depth, image: ls[0].imgs[0],
+    title: `${fill(s.title, { ...v, p: P(homeMin) })} | ${cfg.brand}`, desc: fill(tp.region ? s.desc.replace(', {region}', '') : s.desc, { ...v, p: P(homeMin) }), page, depth, image: ls[0].imgs[0],
     jsonld: [crumbs(lang, [[t.nav.home, 'index.html'], [t.nav.areas, 'areas.html'], [name, page]]),
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
       { '@context': 'https://schema.org', '@type': 'ItemList', name: fill(s.homes, v), numberOfItems: ls.length, itemListElement: shown.map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: pageUrl(lang, `property/${l.slug}.html`), name: l.t[lang] })) }],
@@ -618,21 +627,21 @@ function townPage(tp, lang) {
     ${tp.text[lang].map((p) => `<p>${esc(p)}</p>`).join('')}
     <h2>${esc(s.glance)}</h2>
     <dl class="costs">${glance.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}<div><dt>${esc(s.types)}</dt><dd>${topTypes.map(([k, n]) => `${esc(t.type[k])} (${n})`).join(', ')}</dd></div></dl>
-    <p class="note">${esc(t.region[region])} · ${esc(date)}</p>
+    <p class="note">${tp.region ? '' : `${esc(t.region[region])} · `}${esc(date)}</p>
   </div>
 </section>
 <section class="collection">
   <div class="wrap">
-    <div class="towns-head"><h2>${esc(fill(s.homes, v))}</h2><a class="line-link dark" href="../properties.html?town=${encodeURIComponent(tp.key)}">${esc(fill(s.seeAll, v))} ${ICON.arrow}</a></div>
+    <div class="towns-head"><h2>${esc(fill(s.homes, v))}</h2><a class="line-link dark" href="../properties.html?${tp.region ? `region=${tp.region}` : `town=${encodeURIComponent(tp.key)}`}">${esc(fill(s.seeAll, v))} ${ICON.arrow}</a></div>
     <div class="cards">${shown.map((l) => card(l, lang, depth)).join('')}</div>
-    <p class="more-wrap"><a class="btn" href="../properties.html?town=${encodeURIComponent(tp.key)}">${esc(fill(s.seeAll, v))} ${ICON.arrow}</a></p>
+    <p class="more-wrap"><a class="btn" href="../properties.html?${tp.region ? `region=${tp.region}` : `town=${encodeURIComponent(tp.key)}`}">${esc(fill(s.seeAll, v))} ${ICON.arrow}</a></p>
   </div>
 </section>
 <section class="prose">
   <div class="wrap prose-wrap">
     <h2>${esc(fill(s.faq, v))}</h2>
     <div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
-    ${nearby.length ? `<h2>${esc(s.nearby)}</h2><p class="town-links">${nearby.map((o) => `<a href="${o.slug}.html">${esc((o.name && o.name[lang]) || townName(o.key, lang))} (${byTown[o.key].length})</a>`).join('')}</p>` : ''}
+    ${nearby.length ? `<h2>${esc(s.nearby)}</h2><p class="town-links">${nearby.map((o) => `<a href="${o.slug}.html">${esc((o.name && o.name[lang]) || townName(o.key, lang))} (${pageHomes(o).length})</a>`).join('')}</p>` : ''}
     <p class="btn-row"><a class="btn ghost dark" href="../areas.html">${esc(s.all)}</a></p>
   </div>
 </section>

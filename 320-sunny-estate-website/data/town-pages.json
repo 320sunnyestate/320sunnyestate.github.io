@@ -7887,5 +7887,44 @@
 "Валье-Сан-Лоренсо — городок во внутренней части муниципалитета Арона на юге Тенерифе, примерно в 10 минутах на машине от Лос-Кристианос. Это местный городок с магазинами, ресторанами и услугами среди холмов, а совсем рядом — смотровая площадка Мирадор-де-ла-Сентинела с видом на юг острова. Продаются таунхаусы, апартаменты и загородные дома. До аэропорта Тенерифе-Юг — около 15 минут на машине."
 ]
 }
+},
+{
+"key": "Tenerife",
+"slug": "tenerife",
+"region": "tfe",
+"name": {
+"en": "Tenerife",
+"es": "Tenerife",
+"uk": "Тенерифе",
+"ru": "Тенерифе"
+},
+"in": {
+"en": "in Tenerife",
+"es": "en Tenerife",
+"uk": "на Тенерифе",
+"ru": "на Тенерифе"
+},
+"text": {
+"en": [
+"Tenerife is the largest of the Canary Islands, in the Atlantic off the north-west coast of Africa. In its centre rises Mount Teide, at 3,715 metres the highest mountain in Spain, surrounded by a national park that is a UNESCO World Heritage Site. The capital is Santa Cruz de Tenerife, and next to it lies the historic town of La Laguna, also a World Heritage Site.",
+"The south is drier and sunnier, with the resorts of Costa Adeje, Playa de las Américas and Los Cristianos; the north is greener and cooler. Winters on the coast are mild, so a home here can be enjoyed all year round. The island has two airports, Tenerife South and Tenerife North.",
+"Most of the Tenerife homes on this website are in the south, from apartments near the beach to villas with sea views. If a listing gives only “Tenerife” as its location, ask Nataliya for the exact area."
+],
+"es": [
+"Tenerife es la mayor de las islas Canarias, en el Atlántico, frente a la costa noroeste de África. En el centro se alza el Teide, con 3.715 metros la montaña más alta de España, rodeado de un parque nacional declarado Patrimonio de la Humanidad por la UNESCO. La capital es Santa Cruz de Tenerife, y a su lado está la ciudad histórica de La Laguna, también Patrimonio de la Humanidad.",
+"El sur es más seco y soleado, con las zonas turísticas de Costa Adeje, Playa de las Américas y Los Cristianos; el norte es más verde y fresco. El invierno en la costa es suave, así que la vivienda se disfruta todo el año. La isla tiene dos aeropuertos, Tenerife Sur y Tenerife Norte.",
+"La mayoría de las viviendas de Tenerife en esta web están en el sur, desde apartamentos cerca de la playa hasta villas con vistas al mar. Si un anuncio indica solo «Tenerife» como ubicación, pregunta a Nataliya por la zona exacta."
+],
+"uk": [
+"Тенерифе — найбільший із Канарських островів, в Атлантичному океані біля північно-західного узбережжя Африки. У центрі острова височіє вулкан Тейде — найвища гора Іспанії (3715 метрів), а довкола нього лежить національний парк, об’єкт Світової спадщини ЮНЕСКО. Столиця острова — Санта-Крус-де-Тенерифе, а поруч розташоване історичне місто Ла-Лагуна, яке теж належить до Світової спадщини.",
+"Південь сухіший і сонячніший, з курортами Коста-Адехе, Плайя-де-лас-Амерікас і Лос-Крістіанос; північ зеленіша й прохолодніша. Зима на узбережжі м’яка, тож житлом тут можна користуватися цілий рік. На острові два аеропорти: Тенерифе-Південь і Тенерифе-Північ.",
+"Більшість об’єктів на Тенерифе на цьому сайті розташовані на півдні — від апартаментів біля пляжу до вілл із видом на море. Якщо в оголошенні вказано лише «Тенерифе», запитайте в Наталії про точний район."
+],
+"ru": [
+"Тенерифе — самый большой из Канарских островов, в Атлантическом океане у северо-западного побережья Африки. В центре острова возвышается вулкан Тейде — самая высокая гора Испании (3715 метров), а вокруг него лежит национальный парк, объект Всемирного наследия ЮНЕСКО. Столица острова — Санта-Крус-де-Тенерифе, а рядом расположен исторический город Ла-Лагуна, который тоже входит в список Всемирного наследия.",
+"Юг суше и солнечнее, с курортами Коста-Адехе, Плайя-де-лас-Америкас и Лос-Кристианос; север зеленее и прохладнее. Зима на побережье мягкая, поэтому жильём здесь можно пользоваться круглый год. На острове два аэропорта: Тенерифе-Юг и Тенерифе-Север.",
+"Большинство объектов на Тенерифе на этом сайте находятся на юге — от апартаментов рядом с пляжем до вилл с видом на море. Если в объявлении указано только «Тенерифе», спросите у Натальи о точном районе."
+]
+}
 }
 ]

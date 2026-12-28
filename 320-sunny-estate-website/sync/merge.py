@@ -4,7 +4,7 @@ Reads data/raw-positiv.jsonl and data/raw-terrasun.jsonl.
 Writes data/listings-more.json, data/source.json, data/towns-more.json and data/merge-report.json.
 Titles and descriptions use only the agencies' own fields. Run after fetch_sources.py.
 Usage: python3 merge.py <data folder> [sitemap file]"""
-import collections, gzip, hashlib, json, os, re, shutil, sys, unicodedata, urllib.request
+import collections, datetime, gzip, hashlib, json, os, re, shutil, sys, unicodedata, urllib.request
 
 DATA = sys.argv[1]
 NODE = shutil.which('node') or os.path.expanduser('~/.local/node/bin/node')
@@ -40,6 +40,20 @@ _tp = f'{DATA}/town-pages.json'
 PAGE_NAMES = {t['key']: t.get('name') or {} for t in json.load(open(_tp, encoding='utf8'))} if os.path.exists(_tp) else {}
 # Places the agencies file under the wrong province: their real region on the website.
 TOWN_REGION = {'las-ledas': 'oth', 'formentera': 'oth', 'monachil': 'oth', 'beniel': 'cca', 'calasparra': 'cca', 'santiago-de-la-ribera': 'cca', 'san-anton': 'alc', 'madrid': 'mad'}
+
+
+def saved(name, default):
+    p = f'{DATA}/{name}'
+    return json.load(open(p, encoding='utf8')) if os.path.exists(p) else default
+
+
+# A home keeps the web address it already has, even if the agency later calls it a bungalow instead of an apartment:
+# Google and people who saved the link would otherwise find "Page not found".
+ADDRESS = {r: l['slug'] for l in saved('listings-more.json', []) for r in l['refs']}
+# Addresses no longer in use, with the home they belonged to. build.js sends them on if that home is still for sale.
+OLD_ADDRESS = saved('old-addresses.json', {})
+# The day each home last really changed, for the sitemap: {ref: [fingerprint, day]}
+PAGE_DATES = saved('page-dates.json', {})
 
 
 def slug(s):
@@ -435,14 +449,17 @@ for r in claimed:
 for r, s in json.load(open(f'{DATA}/source-manual.json')).items():
     source[r] = s
 kept.sort(key=lambda v: (v['status'] != 'new', {'cbs': 0, 'cbn': 0, 'alc': 0}.get(region(v['prov'], v['town']), 1), v['town'], v['price']))
+taken = set(ADDRESS.values())
 for x in kept:
     feats = [k for k in ORDER if k in x['feats']]
     if 'tourist' in x['feats']:
         feats.append('tourist')
     x['feats'] = feats
     t, d = text(x)
-    s = x['slug'][:90].strip('-')
-    while s in used:
+    s = ADDRESS.get(x['ref'])
+    if not s or s in used:
+        s = x['slug'][:90].strip('-')
+    while s in used or s in taken and ADDRESS.get(x['ref']) != s:
         s = s[:85] + '-' + slug(x['ref'])[-4:]
     used.add(s)
     e = dict(slug=s, refs=[x['ref']], region=region(x['prov'], x['town']), town=x['town'], type=x['kind'], status=x['status'], feats=feats, t=t, d=d)
@@ -452,6 +469,17 @@ for x in kept:
     source[x['ref']] = dict(url=x['url'], price=str(x['price']), beds=x['beds'], baths=x['baths'], area=x['area'], plot=x['plot'], imgs=x['imgs'], **{'from': x['frm']})
     u, r = town_cyr(x['town'])
     towns[x['town']] = dict(uk=u, ru=r)
+for r, s in ADDRESS.items():
+    OLD_ADDRESS[s] = r
+now = {e['slug'] for e in out}
+OLD_ADDRESS = {s: r for s, r in sorted(OLD_ADDRESS.items()) if s not in now}
+json.dump(OLD_ADDRESS, open(f'{DATA}/old-addresses.json', 'w'), ensure_ascii=False, indent=0)
+today, entry, dates = datetime.date.today().isoformat(), {e['refs'][0]: e for e in out}, {}
+for r in sorted(source):
+    e = {k: v for k, v in entry.get(r, {}).items() if k != 'slug'}
+    h = hashlib.md5(json.dumps([e, source[r]], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
+    dates[r] = PAGE_DATES[r] if PAGE_DATES.get(r, [''])[0] == h else [h, today]
+json.dump(dates, open(f'{DATA}/page-dates.json', 'w'), indent=0)
 json.dump(out, open(f'{DATA}/listings-more.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(source, open(f'{DATA}/source.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(towns, open(f'{DATA}/towns-more.json', 'w'), ensure_ascii=False, indent=0)

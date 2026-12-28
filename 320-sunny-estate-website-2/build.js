@@ -58,6 +58,7 @@ const CHAPTERS = [
 ];
 const HERO = [['NC7300TM', 4], ['MI-578973-454458', 2], ['NC0571TM', 0], ['MI-523133-490944', 3], ['QU3435', 4]];
 
+const readData = (name, none) => { const f = path.join(ONE, 'data', name); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : none; };
 const hi = (u) => HIRES[u] || u;
 // Showcase photos are stored with the site at 2000px so they appear straight away.
 const srcImg = (ref, i) => `../assets/photos/${ref}-${i}.jpg`;
@@ -102,6 +103,8 @@ const FIRST = [...listings].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 
 
 const up = (depth) => '../'.repeat(depth);
 const pageUrl = (lang, p) => `${SITE}/${lang}/${p}`;
+// For visitors in any other language: the same page in English (the language chooser only for the home page).
+const defaultUrl = (p) => (p === 'index.html' ? `${SITE}/` : pageUrl('en', p));
 const waLink = (text) => cfg.whatsapp ? `https://wa.me/${cfg.whatsapp}${text ? '?text=' + encodeURIComponent(text) : ''}` : null;
 const igLink = `https://www.instagram.com/${cfg.instagram}/`; // the profile page; visitors can send a message from there
 const igProfile = `https://www.instagram.com/${cfg.instagram}/`;
@@ -121,7 +124,7 @@ const SUN = `<svg class="sun-mark" viewBox="0 0 48 48" aria-hidden="true"><circl
 const LOGO = `${SUN}<span class="logo-text"><b>320</b> Sunny Estate</span>`;
 
 function head(lang, { title, desc, page, depth, image, jsonld = [], noindex = false }) {
-  const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l, page)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/">`;
+  const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l, page)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${defaultUrl(page)}">`;
   const img = image || listings[0].imgs[0];
   return `<!doctype html>
 <html lang="${T[lang].htmlLang}">
@@ -245,7 +248,8 @@ function cardTemplate(lang) {
   const t = T[lang];
   const k = ['slug', 'img', 'alt', 'statusLabel', 'loc', 'title', 'from', 'price', 'specs'];
   const v = Object.fromEntries(k.map((x) => [x, `{{${x}}}`]));
-  return `<template id="card-tpl">${cardHtml({ ...v, href: 'property/{{slug}}.html', favLabel: esc(t.cta.fav) })}</template>`;
+  // The unfilled links are kept as data-href / data-src, so Google does not follow "{{slug}}.html"; app.js turns them back.
+  return `<template id="card-tpl">${cardHtml({ ...v, href: 'property/{{slug}}.html', favLabel: esc(t.cta.fav) }).replace(/ (href|src)=/g, ' data-$1=')}</template>`;
 }
 
 function requestForm(lang, depth, { type = 'question', ref = '', compact = false, id = 'request' } = {}) {
@@ -774,10 +778,41 @@ function notFoundRoot() {
     .replace('<head>', `<head>\n<script>(function(){var p=location.pathname,n=p;if(/\\.html\\/+$/.test(p))n=p.replace(/\\/+$/,'');else if(/\\/[^\\/.]+\\/?$/.test(p)&&!/\\/(en|es|uk|ru)\\/?$/.test(p))n=p.replace(/\\/+$/,'')+'.html';if(n!==p)location.replace(n+location.search+location.hash)})();</script>`);
 }
 
+// The real day a page last changed. Google ignores these dates if every page claims to change every day.
+const DATES = readData('page-dates.json', {});
+const lastDay = (ls) => ls.flatMap((l) => l.refs.map((r) => (DATES[r] || [])[1] || '')).sort().pop() || '';
+function pageDay(p) {
+  if (['index.html', 'properties.html', 'areas.html'].includes(p)) return UPDATED;
+  const [folder, file] = p.split('/'), s = (file || '').replace('.html', '');
+  if (folder === 'property') return lastDay([bySlug[s]]);
+  if (folder === 'areas') return lastDay(pageHomes(TOWN_PAGES.find((tp) => tp.slug === s)));
+  return '';
+}
+
+// Old addresses of homes that are still for sale (new address, or the other agency's copy is shown now) lead to the right page.
+function oldAddresses() {
+  const byRef = {};
+  for (const l of listings) for (const r of l.refs) byRef[r] = l.slug;
+  const copyOf = Object.fromEntries(readData('duplicates-removed.json', []).map((d) => [d.removed, d.kept]));
+  let n = 0;
+  for (const [old, ref] of Object.entries(readData('old-addresses.json', {}))) {
+    let r = ref;
+    for (let i = 0; i < 8 && !byRef[r] && copyOf[r]; i++) r = copyOf[r];
+    const to = byRef[r];
+    if (!to || bySlug[old]) continue;
+    n++;
+    for (const lang of LANGS) {
+      const url = pageUrl(lang, `property/${to}.html`);
+      write(`${lang}/property/${old}.html`, `<!doctype html>\n<html lang="${lang}"><head><meta charset="utf-8"><title>${esc(bySlug[to].t[lang])}</title>\n<meta http-equiv="refresh" content="0; url=${url}">\n<link rel="canonical" href="${url}">\n</head><body><a href="${url}">${esc(bySlug[to].t[lang])}</a></body></html>\n`);
+    }
+  }
+  return n;
+}
+
 function sitemaps() {
   const pages = ['index.html', 'properties.html', 'areas.html', 'buying-guide.html', 'about.html', 'contact.html', ...TOWN_PAGES.map((tp) => `areas/${tp.slug}.html`), ...listings.map((l) => `property/${l.slug}.html`), 'privacy.html', 'legal.html'];
   for (const lang of LANGS) {
-    const urls = pages.map((p) => `<url><loc>${pageUrl(lang, p)}</loc><lastmod>${UPDATED}</lastmod>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${pageUrl(l, p)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/></url>`);
+    const urls = pages.map((p) => `<url><loc>${pageUrl(lang, p)}</loc>${pageDay(p) && `<lastmod>${pageDay(p)}</lastmod>`}${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${pageUrl(l, p)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${defaultUrl(p)}"/></url>`);
     write(`sitemap-${lang}.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>`);
   }
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${LANGS.map((l) => `<sitemap><loc>${SITE}/sitemap-${l}.xml</loc><lastmod>${UPDATED}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>`);
@@ -831,7 +866,8 @@ for (const lang of LANGS) {
 }
 write('index.html', rootIndex());
 write('404.html', notFoundRoot());
+const sentOn = oldAddresses();
 sitemaps();
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
-console.log(`Built ${count + 2} pages for ${listings.length} listings in ${LANGS.length} languages → ${OUT}`);
+console.log(`Built ${count + 2} pages for ${listings.length} listings in ${LANGS.length} languages, ${sentOn} old addresses sent on → ${OUT}`);

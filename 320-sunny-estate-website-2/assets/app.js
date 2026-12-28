@@ -72,7 +72,7 @@
     if (params.get('favs')) form.elements.favs.checked = true;
 
     var fill = function (r) {
-      var tpl = tplEl.innerHTML, v = {
+      var tpl = tplEl.innerHTML.replace(/ data-(href|src)=/g, ' $1='), v = {
         slug: r.slug, img: r.img, alt: r.alt || '', status: r.status, statusLabel: IDX.statuses[r.status], loc: r.name + ' · ' + IDX.regions[r.region], title: r.title,
         from: r.from ? IDX.from : '', price: money.format(r.price), beds: r.beds ? r.beds + ' ' + IDX.bed : '', baths: r.baths ? r.baths + ' ' + IDX.bath : '', area: r.area ? r.area + ' m²' : '',
       };

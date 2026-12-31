@@ -154,15 +154,29 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 </head>`;
 }
 
+// Useful articles: [file in articles/, web address, photo in assets/photos]. Tax rates change: re-read them against the official
+// sources every year (January), then change ARTICLES_CHECKED.
+const ARTICLES_PUBLISHED = '2026-12-31', ARTICLES_CHECKED = '2026-12-31';
+const ARTICLE_FILES = [
+  ['3-steps', 'how-to-buy-property-in-spain', 'QU3435-4'], ['2-taxes', 'taxes-and-costs-of-buying-in-spain', 'NC7300TM-0'], ['1-nie', 'nie-number-spain', 'NC0571TM-4'],
+  ['4-mortgage', 'mortgage-in-spain-for-foreigners', 'NC7121TM-0'], ['5-new-or-resale', 'new-build-or-resale', 'NC7300TM-2'],
+];
+const SOURCES = JSON.parse(fs.readFileSync(path.join(__dirname, 'articles', 'sources.json'), 'utf8'));
+const AT = {
+  en: { nav: 'Articles', h1: 'Useful articles', metaTitle: 'Buying property in Spain: useful articles', metaDesc: 'Clear articles about buying a home in Spain: the NIE, taxes and costs, the steps of a purchase, mortgages for foreigners, new build or resale.', lead: 'Clear answers to the questions buyers ask most: documents, taxes, mortgages and the steps of a purchase in Spain.', sources: 'Official sources', checked: 'Checked on {date}. This article is for general information and explanation. Check the conditions and rates on the date of your own purchase.', ask: 'Hello, I have a question about the article', askBtn: 'Ask Nataliya on WhatsApp', more: 'More articles' },
+  es: { nav: 'Artículos', h1: 'Artículos útiles', metaTitle: 'Comprar vivienda en España: artículos útiles', metaDesc: 'Artículos claros sobre la compra de vivienda en España: NIE, impuestos y gastos, pasos de la compra, hipotecas para extranjeros, obra nueva o segunda mano.', lead: 'Respuestas claras a lo que más preguntan los compradores: documentos, impuestos, hipotecas y pasos de la compra en España.', sources: 'Fuentes oficiales', checked: 'Revisado el {date}. Este artículo es solo informativo y explicativo. Comprueba las condiciones y los tipos en la fecha de tu operación.', ask: 'Hola, tengo una pregunta sobre el artículo', askBtn: 'Preguntar a Nataliya por WhatsApp', more: 'Más artículos' },
+  uk: { nav: 'Статті', h1: 'Корисні статті', metaTitle: 'Купівля нерухомості в Іспанії: корисні статті', metaDesc: 'Зрозумілі статті про купівлю житла в Іспанії: NIE, податки та витрати, етапи купівлі, іпотека для іноземців, новобудова чи вторинне житло.', lead: 'Зрозумілі відповіді на найчастіші запитання покупців: документи, податки, іпотека та етапи купівлі в Іспанії.', sources: 'Офіційні джерела', checked: 'Перевірено {date}. Матеріал має загальний інформаційно-роз’яснювальний характер. Умови та ставки потрібно уточнювати на дату конкретної угоди.', ask: 'Вітаю! У мене є запитання щодо статті', askBtn: 'Запитати Наталію у WhatsApp', more: 'Інші статті' },
+  ru: { nav: 'Статьи', h1: 'Полезные статьи', metaTitle: 'Покупка недвижимости в Испании: полезные статьи', metaDesc: 'Понятные статьи о покупке жилья в Испании: NIE, налоги и расходы, этапы сделки, ипотека для иностранцев, новостройка или вторичное жильё.', lead: 'Понятные ответы на самые частые вопросы покупателей: документы, налоги, ипотека и этапы покупки в Испании.', sources: 'Официальные источники', checked: 'Проверено {date}. Материал носит общий информационно-разъяснительный характер. Условия и ставки необходимо уточнять на дату конкретной сделки.', ask: 'Здравствуйте! У меня вопрос по статье', askBtn: 'Спросить Наталью в WhatsApp', more: 'Другие статьи' },
+};
 const MAIN_HOME = { en: 'Main home page', es: 'Página principal', uk: 'Головна сторінка', ru: 'Главная страница' };
 const HOME_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>';
 function header(lang, page, depth, hero = false) {
   const t = T[lang];
   const L = (p) => `${up(depth - 1)}${p}`;
-  const items = [['properties.html', t.nav.properties], ['areas.html', t.nav.areas], ['buying-guide.html', t.nav.guide], ['about.html', t.nav.about]];
-  const cur = (p) => (page === p || (p === 'properties.html' && page.startsWith('property/')) || (p === 'areas.html' && page.startsWith('areas/'))) ? ' aria-current="page"' : '';
+  const items = [['properties.html', t.nav.properties], ['areas.html', t.nav.areas], ['buying-guide.html', t.nav.guide], ['articles.html', AT[lang].nav], ['about.html', t.nav.about]];
+  const cur = (p) => (page === p || (p === 'properties.html' && page.startsWith('property/')) || (p === 'areas.html' && page.startsWith('areas/')) || (p === 'articles.html' && page.startsWith('articles/'))) ? ' aria-current="page"' : '';
   const langLinks = LANGS.map((l) => `<a href="${up(depth)}${l}/${page}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${T[l].short}</a>`).join('');
-  return `<body data-lang="${lang}" data-page="${page.startsWith('property/') ? 'property' : page.startsWith('areas/') ? 'town' : page.replace('.html', '')}"${hero ? ' class="has-hero"' : ''}>
+  return `<body data-lang="${lang}" data-page="${page.startsWith('property/') ? 'property' : page.startsWith('areas/') ? 'town' : page.startsWith('articles/') ? 'article' : page.replace('.html', '')}"${hero ? ' class="has-hero"' : ''}>
 <a class="skip" href="#main">${esc(t.skip)}</a>
 <header class="site-header">
   <div class="header-row">
@@ -205,7 +219,7 @@ function footer(lang, depth) {
     <p class="foot-word"><i>320</i> Sunny Estate</p>
     <div class="footer-grid">
       <div><p class="foot-tag">${esc(t.footer.tagline)}</p><p class="foot-agent">${esc(cfg.agent)} · ${esc(t.role)}${cfg.raicv ? ` · RAICV ${esc(cfg.raicv)}` : ''}</p></div>
-      <div><h2>${esc(t.footer.explore)}</h2><ul>${[['properties.html', t.nav.properties], ['areas.html', t.nav.areas], ['buying-guide.html', t.nav.guide], ['about.html', t.nav.about], ['contact.html', t.nav.contact]].map(([p, n]) => `<li><a href="${L(p)}">${esc(n)}</a></li>`).join('')}</ul></div>
+      <div><h2>${esc(t.footer.explore)}</h2><ul>${[['properties.html', t.nav.properties], ['areas.html', t.nav.areas], ['buying-guide.html', t.nav.guide], ['articles.html', AT[lang].h1], ['about.html', t.nav.about], ['contact.html', t.nav.contact]].map(([p, n]) => `<li><a href="${L(p)}">${esc(n)}</a></li>`).join('')}</ul></div>
       <div><h2>${esc(t.footer.contact)}</h2>${contactLinks(lang)}${cfg.officeAddress ? `<p>${esc(cfg.officeAddress)}</p>` : ''}</div>
       <div><h2>${esc(t.langPicker)}</h2><ul>${LANGS.map((l) => `<li><a href="${up(depth)}${l}/index.html" lang="${l}">${LANG_NAMES[l]}</a></li>`).join('')}</ul></div>
     </div>
@@ -684,7 +698,78 @@ function guidePage(lang) {
     <p class="note">${esc(g.costsNote)}</p>
     <h2>${esc(g.faqTitle)}</h2>
     <div class="faq">${g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+    <h2>${esc(AT[lang].h1)}</h2>
+    ${articleList(lang, 'articles/')}
     <p class="btn-row"><a class="btn" href="contact.html?type=question">${esc(t.cta.question)}</a><a class="btn ghost dark" href="properties.html">${esc(t.cta.all)}</a></p>
+  </div>
+</section>` + footer(lang, depth);
+}
+
+// ---------- useful articles: articles/<file>.<lang>.md, the sources they name are in articles/sources.json ----------
+// Text marks: "## " and "### " headings, "- " and "1. " lists, "| a | b |" tables (first row = column names), **bold**.
+function articleHtml(lines) {
+  const inl = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const out = [];
+  for (let i = 0; i < lines.length;) {
+    const l = lines[i], run = (test) => { const r = []; while (i < lines.length && test(lines[i])) r.push(lines[i++]); return r; };
+    if (!l.trim()) i++;
+    else if (l.startsWith('### ')) { out.push(`<h3>${inl(l.slice(4))}</h3>`); i++; }
+    else if (l.startsWith('## ')) { out.push(`<h2>${inl(l.slice(3))}</h2>`); i++; }
+    else if (l.startsWith('- ')) out.push(`<ul>${run((x) => x.startsWith('- ')).map((x) => `<li>${inl(x.slice(2))}</li>`).join('')}</ul>`);
+    else if (/^\d+\. /.test(l)) out.push(`<ol>${run((x) => /^\d+\. /.test(x)).map((x) => `<li>${inl(x.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`);
+    else if (l.startsWith('|')) {
+      const [th, ...tr] = run((x) => x.startsWith('|')).map((x) => x.trim().slice(1, -1).split('|').map((c) => inl(c.trim())));
+      out.push(`<table class="art-table"><thead><tr>${th.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${tr.map((r) => `<tr>${r.map((c, n) => (n ? `<td data-label="${th[n]}">${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table>`);
+    } else { out.push(`<p>${inl(l)}</p>`); i++; }
+  }
+  return out.join('\n');
+}
+const ARTICLES = ARTICLE_FILES.map(([file, slug, img]) => ({
+  slug, img, page: `articles/${slug}.html`,
+  ...Object.fromEntries(LANGS.map((g) => {
+    const lines = fs.readFileSync(path.join(__dirname, 'articles', `${file}.${g}.md`), 'utf8').trim().split('\n');
+    const meta = {};
+    while (/^(title|desc|lead): /.test(lines[0])) { const [k, ...v] = lines.shift().split(': '); meta[k] = v.join(': '); }
+    meta.sources = lines.pop().replace('sources: ', '').split(', ');
+    return [g, { ...meta, html: articleHtml(lines) }];
+  })),
+}));
+const articleList = (lang, base, skip) => `<ul class="art-list">${ARTICLES.filter((a) => a.slug !== skip).map((a) => `<li><a href="${base}${a.slug}.html"><h3>${esc(a[lang].title)}</h3><p>${esc(a[lang].lead)}</p></a></li>`).join('')}</ul>`;
+
+function articlesPage(lang) {
+  const t = T[lang], s = AT[lang], depth = 1, page = 'articles.html';
+  return head(lang, {
+    title: `${s.metaTitle} | ${cfg.brand}`, desc: s.metaDesc, page, depth, image: `${SITE}/assets/photos/OD0001-1.jpg`,
+    jsonld: [crumbs(lang, [[t.nav.home, 'index.html'], [s.h1, page]]),
+      { '@context': 'https://schema.org', '@type': 'ItemList', name: s.h1, itemListElement: ARTICLES.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: pageUrl(lang, a.page), name: a[lang].title })) }],
+  }) + header(lang, page, depth, true) + pageHead(s.h1, s.lead, srcImg('OD0001', 1)) + `
+<section class="prose">
+  <div class="wrap prose-wrap">
+    ${articleList(lang, 'articles/')}
+    <p class="btn-row"><a class="btn" href="contact.html?type=question">${esc(t.cta.question)}</a><a class="btn ghost dark" href="properties.html">${esc(t.cta.all)}</a></p>
+  </div>
+</section>` + footer(lang, depth);
+}
+
+function articlePage(a, lang) {
+  const t = T[lang], s = AT[lang], x = a[lang], depth = 2;
+  const wa = waLink(`${s.ask}: ${x.title}`);
+  const day = new Date(ARTICLES_CHECKED + 'T12:00:00Z').toLocaleDateString(t.numLocale, { day: 'numeric', month: 'long', year: 'numeric' });
+  const photo = `assets/photos/${a.img}.jpg`;
+  return head(lang, {
+    title: `${x.title} | ${cfg.brand}`, desc: x.desc, page: a.page, depth, image: `${SITE}/${photo}`,
+    jsonld: [crumbs(lang, [[t.nav.home, 'index.html'], [s.h1, 'articles.html'], [x.title, a.page]]),
+      { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, description: x.desc, image: `${SITE}/${photo}`, datePublished: ARTICLES_PUBLISHED, dateModified: ARTICLES_CHECKED, inLanguage: lang, mainEntityOfPage: pageUrl(lang, a.page), author: { '@type': 'Person', name: cfg.agent, url: pageUrl(lang, 'about.html') }, publisher: { '@id': SITE + '/#agent' } }],
+  }) + header(lang, a.page, depth, true) + pageHead(x.title, x.lead, `../../${photo}`) + `
+<section class="prose">
+  <div class="wrap prose-wrap article">
+    <p class="crumbs"><a href="../index.html">${esc(t.nav.home)}</a> › <a href="../articles.html">${esc(s.h1)}</a> › <span>${esc(x.title)}</span></p>
+    ${x.html}
+    <p class="note art-note">${esc(s.checked.replace('{date}', day))}</p>
+    <details class="art-sources"><summary>${esc(s.sources)}</summary><ul>${x.sources.map((k) => { const o = SOURCES[k]; return `<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.name)}${o.note ? `: ${esc(o.note[lang])}` : ''}</a></li>`; }).join('')}</ul></details>
+    <p class="btn-row">${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">${ICON.wa} ${esc(s.askBtn)}</a>` : ''}<a class="btn ghost dark" href="../properties.html">${esc(t.cta.all)}</a></p>
+    <h2>${esc(s.more)}</h2>
+    ${articleList(lang, '', a.slug)}
   </div>
 </section>` + footer(lang, depth);
 }
@@ -784,6 +869,7 @@ const lastDay = (ls) => ls.flatMap((l) => l.refs.map((r) => (DATES[r] || [])[1] 
 function pageDay(p) {
   if (['index.html', 'properties.html', 'areas.html'].includes(p)) return UPDATED;
   const [folder, file] = p.split('/'), s = (file || '').replace('.html', '');
+  if (p === 'articles.html' || folder === 'articles') return ARTICLES_CHECKED;
   if (folder === 'property') return lastDay([bySlug[s]]);
   if (folder === 'areas') return lastDay(pageHomes(TOWN_PAGES.find((tp) => tp.slug === s)));
   return '';
@@ -810,7 +896,7 @@ function oldAddresses() {
 }
 
 function sitemaps() {
-  const pages = ['index.html', 'properties.html', 'areas.html', 'buying-guide.html', 'about.html', 'contact.html', ...TOWN_PAGES.map((tp) => `areas/${tp.slug}.html`), ...listings.map((l) => `property/${l.slug}.html`), 'privacy.html', 'legal.html'];
+  const pages = ['index.html', 'properties.html', 'areas.html', 'buying-guide.html', 'articles.html', ...ARTICLES.map((a) => a.page), 'about.html', 'contact.html', ...TOWN_PAGES.map((tp) => `areas/${tp.slug}.html`), ...listings.map((l) => `property/${l.slug}.html`), 'privacy.html', 'legal.html'];
   for (const lang of LANGS) {
     const urls = pages.map((p) => `<url><loc>${pageUrl(lang, p)}</loc>${pageDay(p) && `<lastmod>${pageDay(p)}</lastmod>`}${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${pageUrl(l, p)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${defaultUrl(p)}"/></url>`);
     write(`sitemap-${lang}.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>`);
@@ -855,6 +941,8 @@ for (const lang of LANGS) {
   write(`${lang}/index.json`, indexJson(lang, ALT_PHOTO));
   write(`${lang}/areas.html`, areasPage(lang));
   write(`${lang}/buying-guide.html`, guidePage(lang));
+  write(`${lang}/articles.html`, articlesPage(lang));
+  for (const a of ARTICLES) write(`${lang}/${a.page}`, articlePage(a, lang));
   write(`${lang}/about.html`, aboutPage(lang));
   write(`${lang}/contact.html`, contactPage(lang));
   write(`${lang}/thanks.html`, simplePage(lang, 'thanks.html', 'thanks', `<p class="btn-row"><a class="btn" href="properties.html">${esc(T[lang].thanks.back)}</a></p>`, { noindex: true }));
@@ -862,7 +950,7 @@ for (const lang of LANGS) {
   write(`${lang}/legal.html`, simplePage(lang, 'legal.html', 'legal', legalBody(lang, 'legal')));
   for (const tp of TOWN_PAGES) write(`${lang}/areas/${tp.slug}.html`, townPage(tp, lang));
   for (const l of listings) write(`${lang}/property/${l.slug}.html`, propertyPage(l, lang));
-  count += 9 + TOWN_PAGES.length + listings.length;
+  count += 10 + ARTICLES.length + TOWN_PAGES.length + listings.length;
 }
 write('index.html', rootIndex());
 write('404.html', notFoundRoot());

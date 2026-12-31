@@ -97,6 +97,17 @@ def town_cyr(name):
     return p.get('uk') or k.get('uk') or cyr(name, True), p.get('ru') or k.get('ru') or cyr(name, False)
 
 
+def ungarble(name):
+    """Terrasun's sitemap sometimes glues two letters into one Chinese character ('Icod' arrives as '捉摯'): take them apart again."""
+    if not re.search('[\u3400-\u9fff]', name):
+        return name
+    for enc in ('utf-16-le', 'utf-16-be'):
+        s = name.encode(enc, 'ignore').decode('latin-1')
+        if re.fullmatch(r"[A-Z][a-z]+([ '-][A-Za-z]+)*", s):
+            return s
+    return name
+
+
 def region(prov, town):
     p = slug(prov)
     t = slug(town)
@@ -254,7 +265,7 @@ for line in open(f'{DATA}/raw-terrasun.jsonl'):
     town = CYR_TOWN.get(town, town)
     if re.search('[а-яіїє]', town.lower()) or not town:
         guess = path[4] if len(path) > 4 else ''
-        town = known.get(guess) or guess.replace('-', ' ').title() or prov
+        town = known.get(guess) or ungarble(guess).replace('-', ' ').title() or prov
     m0 = re.search(r'\(([^)]+)\)', town)
     town = m0.group(1).strip() if m0 else town
     feat = set(x['feat'])
@@ -295,6 +306,8 @@ SAME_TOWN = {'Jávea Xàbia': 'Jávea', 'Xàbia': 'Jávea', 'Javea': 'Jávea', '
              'La Villajoyosa': 'Villajoyosa', 'La Manga del Mar Menor': 'La Manga', 'Cala Dór': "Cala d'Or", 'Cala Dor': "Cala d'Or",
              'Palam': 'Palamós', 'Barcelona Province': 'Barcelona'}
 SAME_TOWN_ALICANTE = {'San Juan': 'San Juan de Alicante'}
+SAME_TOWN_TENERIFE = {'Parque la Reina': 'Parque de la Reina', 'Icod': 'Icod de los Vinos'}
+DESCRIBED = {t['key'] for t in saved('town-pages.json', [])}
 
 
 def tidy_town(name, prov):
@@ -302,7 +315,13 @@ def tidy_town(name, prov):
     if slug(prov) == 'alicante':
         name = SAME_TOWN_ALICANTE.get(name, name)
     w = name.split(' ')
-    return ' '.join(x if i == 0 or x not in ('De', 'Del', 'La', 'Las', 'Los', 'El', 'Y') else x.lower() for i, x in enumerate(w))
+    name = ' '.join(x if i == 0 or x not in ('De', 'Del', 'La', 'Las', 'Los', 'El', 'Y') else x.lower() for i, x in enumerate(w))
+    if slug(prov) == 'tenerife':
+        name = SAME_TOWN_TENERIFE.get(name, name)
+        # Terrasun writes both 'Torviscas Alto' and 'Costa Adeje (Torviscas Alto)'.
+        if name not in DESCRIBED and f'Costa Adeje {name}' in DESCRIBED:
+            name = f'Costa Adeje {name}'
+    return name
 
 
 for x in items:

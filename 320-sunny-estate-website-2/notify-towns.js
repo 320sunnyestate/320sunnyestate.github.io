@@ -44,8 +44,8 @@ for (const [town, v] of missing) {
 }
 for (const [title, i] of Object.entries(byTitle)) {
   const town = title.slice(PREFIX.length);
-  if (i.state === 'OPEN' && described.has(town)) {
-    gh(['issue', 'close', String(i.number), '--comment', `${town} now has its description and town page.`]);
+  if (i.state === 'OPEN' && !missing.some(([k]) => k === town)) {
+    gh(['issue', 'close', String(i.number), '--comment', described.has(town) ? `${town} now has its description and town page.` : `Nothing to do any more: no home on the website is listed under "${town}" now.`]);
     console.log('Closed issue:', title);
   }
 }

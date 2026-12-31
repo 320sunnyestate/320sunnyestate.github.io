@@ -113,6 +113,17 @@ def parse_es(url, raw):
     return dict(url=url, ref=L[i + 1], type=f"{ES_TYPE.get(kind.lower(), kind)}. {'Новобудова' if 'nueva' in state.lower() else 'Перепродаж'}", loc=L[i - 1], price=pr[0] if pr else None, **{'from': 'Desde' in L[i:i + 12]}, beds=f('Habitaciones:'), baths=f('Baños:'), area=f('Construidos:'), plot=f('Parcela:'), floor=f('Planta:'), year=None, delivery=f('Fecha de entrega:'), beach=(f('Distancia a la playa:') or '').replace(' Mts.', ' м'), pool={'Privada': 'Приватний', 'Comunitaria': 'Загальний'}.get(f('Piscina:')), flags=sorted({'Заброньовано' if x == 'Reservado' else 'Продано' for x in seg if x in ('Reservado', 'Vendido')}), feat=sorted(feat), desc='', imgs=imgs[:20], seen=time.time())
 
 
+NOT_LISTED = 'Not in the agency search'
+
+
+def listed(ref):
+    """Is this home in Terrasun's own search? Some homes are added overnight and taken out of the search the same day,
+    while the sitemap and the page itself still show them. If the search does not answer properly, the home counts as listed."""
+    b = get('https://terrasun-spain.com/es/propiedades/?rf=' + urllib.parse.quote(ref))
+    t = b.decode('utf8', 'ignore') if b else ''
+    return '/es/propiedad/' in t or 'searchHomeForm' not in t
+
+
 def terrasun():
     xml = gzip.decompress(get('https://terrasun-spain.com/sitemap1.xml.gz')).decode()
     urls = [u for u in re.findall(r'<loc>([^<]+)</loc>', xml) if '/ua/mayno/' in u]
@@ -128,6 +139,7 @@ def terrasun():
                 pass
     fresh = {u: have[u] for u in urls if u in have and time.time() - have[u]['seen'] < MAX_AGE * 86400}
     todo = [u for u in urls if u not in fresh]
+    known = {x['ref'] for x in have.values() if NOT_LISTED not in x['flags']}
     print('kept', len(fresh), 'to read', len(todo), flush=True)
     lock = threading.Lock()
     done = [0, 0]
@@ -150,6 +162,9 @@ def terrasun():
                     d = parse_es(u, b2.decode('utf8', 'ignore')) if b2 else None
                 except (IndexError, ValueError):
                     d = None
+            if d and have and d['ref'] not in known and not listed(d['ref']):
+                d['flags'] = d['flags'] + [NOT_LISTED]
+                print('not in the agency search, not shown:', d['ref'], flush=True)
             with lock:
                 done[0] += 1
                 if d:

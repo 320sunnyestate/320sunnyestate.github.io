@@ -6,7 +6,7 @@ Buying property goes through several stages. If the property is ready, the docum
 
 ### Step 1. Set your budget
 
-Besides the price of the home, set aside money for taxes, the notary, the registry, professional services and a possible commission. In the Valencian Community, buyers often allow about 11–14% on top of the price, but the amount depends on the property, any tax reliefs and the terms of the purchase.
+Besides the price of the home, set aside money for taxes, the notary, the registry and professional services. In the Valencian Community, buyers often allow about 11–14% on top of the price, but the amount depends on the property, any tax reliefs and the terms of the purchase.
 
 ### Step 2. Prepare the documents
 
@@ -61,6 +61,6 @@ No. Owning a home and having the right to live in the country are different thin
 
 ### How can we help?
 
-320 Sunny Estate helps you find a property, arrange viewings, agree on the terms and get in touch with independent professionals. The terms and amount of the agency’s fee are agreed in advance and depend on the property, the region and the contract.
+320 Sunny Estate helps you find a property, arrange viewings, agree on the terms and get in touch with independent professionals. Nataliya’s help is free for you as a buyer. She receives a commission only if the purchase goes through, and the seller or developer pays it.
 
 sources: notary, civil, valencia, nif, registry, energy, poa, defence, zones, permits, goldenvisa

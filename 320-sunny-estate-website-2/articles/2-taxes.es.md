@@ -39,7 +39,7 @@ En Canarias, en lugar del IVA se aplica un impuesto propio, el IGIC.
 | Trámites y servicios profesionales | 3.000-5.000 € | 3.000-5.000 € |
 | **Total además del precio** | **21.000-23.000 €** | **25.800-27.800 €** |
 
-El ejemplo es para una vivienda de vacaciones con una base imponible de 200.000 €, sin beneficios fiscales, sin hipoteca y sin una comisión aparte a cargo del comprador. Los gastos de tramitación son orientativos, no un precio fijado por ley. Dependen del trabajo notarial, de la inscripción, de la asistencia jurídica y de las condiciones de la operación. Como regla general, el vendedor paga la escritura matriz, y el comprador, la primera copia y los gastos posteriores, salvo pacto en contrario.
+El ejemplo es para una vivienda de vacaciones con una base imponible de 200.000 €, sin beneficios fiscales y sin hipoteca. Los gastos de tramitación son orientativos, no un precio fijado por ley. Dependen del trabajo notarial, de la inscripción, de la asistencia jurídica y de las condiciones de la operación. Como regla general, el vendedor paga la escritura matriz, y el comprador, la primera copia y los gastos posteriores, salvo pacto en contrario.
 
 ### ¿Sobre qué importe se calcula el impuesto?
 

@@ -39,7 +39,7 @@ In the Canary Islands a local tax, IGIC, applies instead of IVA.
 | Paperwork and professional services | €3,000–5,000 | €3,000–5,000 |
 | **Total on top of the price** | **€21,000–23,000** | **€25,800–27,800** |
 
-This example is for a holiday home with a tax base of €200,000, with no tax reliefs, no mortgage and no separate commission payable by the buyer. The paperwork costs are a guide, not a price set by law. They depend on the notary work, the registration, the legal help and the terms of the purchase. As a general rule, the seller pays for the original title deed, and the buyer pays for the first copy and the later costs, unless agreed otherwise.
+This example is for a holiday home with a tax base of €200,000, with no tax reliefs and no mortgage. The paperwork costs are a guide, not a price set by law. They depend on the notary work, the registration, the legal help and the terms of the purchase. As a general rule, the seller pays for the original title deed, and the buyer pays for the first copy and the later costs, unless agreed otherwise.
 
 ### Which amount is the tax calculated on?
 

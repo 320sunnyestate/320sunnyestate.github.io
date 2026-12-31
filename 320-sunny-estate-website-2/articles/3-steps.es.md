@@ -6,7 +6,7 @@ La compra de una vivienda pasa por varias etapas. Si el inmueble está terminado
 
 ### Paso 1. Define tu presupuesto
 
-Además del precio de la vivienda, prepara dinero para los impuestos, el notario, el registro, los servicios profesionales y una posible comisión. En la Comunitat Valenciana se suele calcular alrededor de un 11-14% adicional sobre el precio, pero la cantidad depende del inmueble, de los beneficios fiscales y de las condiciones de la operación.
+Además del precio de la vivienda, prepara dinero para los impuestos, el notario, el registro y los servicios profesionales. En la Comunitat Valenciana se suele calcular alrededor de un 11-14% adicional sobre el precio, pero la cantidad depende del inmueble, de los beneficios fiscales y de las condiciones de la operación.
 
 ### Paso 2. Prepara los documentos
 
@@ -61,6 +61,6 @@ No, el derecho de propiedad y el derecho de residencia son cosas distintas. Desd
 
 ### ¿Cómo podemos ayudarte?
 
-320 Sunny Estate te ayuda a encontrar la vivienda, organizar las visitas, acordar las condiciones y contactar con profesionales independientes. Las condiciones y el importe de los honorarios de la agencia se acuerdan de antemano y dependen del inmueble, de la zona y del contrato.
+320 Sunny Estate te ayuda a encontrar la vivienda, organizar las visitas, acordar las condiciones y contactar con profesionales independientes. La ayuda de Nataliya es gratuita para ti como comprador. Ella recibe su comisión solo si la compra se realiza, y la paga el vendedor o el promotor.
 
 sources: notary, civil, valencia, nif, registry, energy, poa, defence, zones, permits, goldenvisa

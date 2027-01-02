@@ -157,6 +157,9 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 // Useful articles: [file in articles/, web address, photo in assets/photos]. Tax rates change: re-read them against the official
 // sources every year (January), then change ARTICLES_CHECKED.
 const ARTICLES_PUBLISHED = '2026-12-31', ARTICLES_CHECKED = '2026-12-31';
+// An article re-checked later than the others has its own date here.
+const ARTICLE_CHECKED = { 'taxes-and-costs-of-buying-in-spain': '2027-01-02' };
+const checkedDay = (page) => ARTICLE_CHECKED[page.split('/').pop().replace('.html', '')] || ARTICLES_CHECKED;
 const ARTICLE_FILES = [
   ['3-steps', 'how-to-buy-property-in-spain', 'QU3435-4'], ['2-taxes', 'taxes-and-costs-of-buying-in-spain', 'NC7300TM-0'], ['1-nie', 'nie-number-spain', 'NC0571TM-4'],
   ['4-mortgage', 'mortgage-in-spain-for-foreigners', 'NC7121TM-0'], ['5-new-or-resale', 'new-build-or-resale', 'NC7300TM-2'],
@@ -754,12 +757,12 @@ function articlesPage(lang) {
 function articlePage(a, lang) {
   const t = T[lang], s = AT[lang], x = a[lang], depth = 2;
   const wa = waLink(`${s.ask}: ${x.title}`);
-  const day = new Date(ARTICLES_CHECKED + 'T12:00:00Z').toLocaleDateString(t.numLocale, { day: 'numeric', month: 'long', year: 'numeric' });
+  const day = new Date(checkedDay(a.page) + 'T12:00:00Z').toLocaleDateString(t.numLocale, { day: 'numeric', month: 'long', year: 'numeric' });
   const photo = `assets/photos/${a.img}.jpg`;
   return head(lang, {
     title: `${x.title} | ${cfg.brand}`, desc: x.desc, page: a.page, depth, image: `${SITE}/${photo}`,
     jsonld: [crumbs(lang, [[t.nav.home, 'index.html'], [s.h1, 'articles.html'], [x.title, a.page]]),
-      { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, description: x.desc, image: `${SITE}/${photo}`, datePublished: ARTICLES_PUBLISHED, dateModified: ARTICLES_CHECKED, inLanguage: lang, mainEntityOfPage: pageUrl(lang, a.page), author: { '@type': 'Person', name: cfg.agent, url: pageUrl(lang, 'about.html') }, publisher: { '@id': SITE + '/#agent' } }],
+      { '@context': 'https://schema.org', '@type': 'Article', headline: x.title, description: x.desc, image: `${SITE}/${photo}`, datePublished: ARTICLES_PUBLISHED, dateModified: checkedDay(a.page), inLanguage: lang, mainEntityOfPage: pageUrl(lang, a.page), author: { '@type': 'Person', name: cfg.agent, url: pageUrl(lang, 'about.html') }, publisher: { '@id': SITE + '/#agent' } }],
   }) + header(lang, a.page, depth, true) + pageHead(x.title, x.lead, `../../${photo}`) + `
 <section class="prose">
   <div class="wrap prose-wrap article">
@@ -869,7 +872,7 @@ const lastDay = (ls) => ls.flatMap((l) => l.refs.map((r) => (DATES[r] || [])[1] 
 function pageDay(p) {
   if (['index.html', 'properties.html', 'areas.html'].includes(p)) return UPDATED;
   const [folder, file] = p.split('/'), s = (file || '').replace('.html', '');
-  if (p === 'articles.html' || folder === 'articles') return ARTICLES_CHECKED;
+  if (p === 'articles.html' || folder === 'articles') return checkedDay(p);
   if (folder === 'property') return lastDay([bySlug[s]]);
   if (folder === 'areas') return lastDay(pageHomes(TOWN_PAGES.find((tp) => tp.slug === s)));
   return '';

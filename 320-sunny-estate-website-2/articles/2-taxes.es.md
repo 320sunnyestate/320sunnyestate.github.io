@@ -17,7 +17,7 @@ El ITP es el impuesto sobre transmisiones patrimoniales. En la mayoría de las c
 
 Desde el 1 de junio de 2026, el tipo general del ITP en la Comunitat Valenciana es del 9%. En algunos casos hay tipos reducidos, por ejemplo al comprar la vivienda habitual si se cumplen condiciones especiales. En Cataluña, el tipo del 20% se aplica a determinadas operaciones de grandes tenedores y a la compra de un edificio entero de viviendas.
 
-**Andalucía, 2027:** desde el 1 de enero de 2027 el tipo del ITP baja del 7% al 6,75%. La Ley 5/2026 se publicó en el BOJA el 30 de diciembre de 2026.
+**Andalucía, 2027:** desde el 1 de enero de 2027 el tipo del ITP es del 6,75% en lugar del 7%. La Ley 5/2026 se publicó en el BOJA el 30 de diciembre de 2026.
 
 ## Obra nueva: impuestos y ejemplo de presupuesto
 

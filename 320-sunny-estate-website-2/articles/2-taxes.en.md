@@ -11,13 +11,13 @@ ITP is the property transfer tax. In most ordinary purchases of a resale home, t
 | Region | Standard ITP rate |
 | Valencian Community (Costa Blanca) | 9%; 11% of the whole value if it is over €1 million |
 | Murcia | 7.75% |
-| Andalusia | 6.75% from 1 January 2027 (7% before that) |
+| Andalusia | 6.75% since 1 January 2027 (7% before that) |
 | Balearic Islands | 8–13% (progressive scale) |
 | Catalonia | 10–13% (progressive scale); 20% in certain cases |
 
 Since 1 June 2026, the standard ITP rate in the Valencian Community has been 9%. Lower rates apply in some cases, for example when you buy your main home and meet special conditions. In Catalonia, the 20% rate applies to certain purchases by large property holders and to the purchase of a whole residential building.
 
-**Andalusia, 2027:** from 1 January 2027 the ITP rate falls from 7% to 6.75%. The law (Ley 5/2026) was published in the BOJA, the region’s official gazette, on 30 December 2026.
+**Andalusia, 2027:** since 1 January 2027 the ITP rate has been 6.75% instead of 7%. The law (Ley 5/2026) was published in the BOJA, the region’s official gazette, on 30 December 2026.
 
 ## New builds: taxes and a sample budget
 

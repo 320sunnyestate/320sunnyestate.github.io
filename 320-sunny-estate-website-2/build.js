@@ -757,7 +757,7 @@ function articlesPage(lang) {
 function articlePage(a, lang) {
   const t = T[lang], s = AT[lang], x = a[lang], depth = 2;
   const wa = waLink(`${s.ask}: ${x.title}`);
-  const day = new Date(checkedDay(a.page) + 'T12:00:00Z').toLocaleDateString(t.numLocale, { day: 'numeric', month: 'long', year: 'numeric' });
+  const day = new Date(checkedDay(a.page) + 'T12:00:00Z').toLocaleDateString(t.numLocale, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\.$/, '');
   const photo = `assets/photos/${a.img}.jpg`;
   return head(lang, {
     title: `${x.title} | ${cfg.brand}`, desc: x.desc, page: a.page, depth, image: `${SITE}/${photo}`,

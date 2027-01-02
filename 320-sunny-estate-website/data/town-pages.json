@@ -7992,5 +7992,35 @@
 "Икод-де-лос-Винос — старинный винодельческий городок на северо-западе Тенерифе, на зелёных склонах между морем и вулканом Тейде. Он известен Тысячелетним драконовым деревом (Drago Milenario), историческим центром, который находится под охраной, и пещерой Куэва-дель-Вьенто — одним из самых длинных лавовых туннелей в мире. Пляж Сан-Маркос с чёрным песком лежит в защищённой бухте ниже городка. Продаются дома в городке, загородные дома и апартаменты. До аэропорта Тенерифе-Север — около 45 минут на машине."
 ]
 }
+},
+{
+"key": "Puerto de Santiago",
+"slug": "puerto-de-santiago",
+"name": {
+"en": "Puerto de Santiago",
+"es": "Puerto de Santiago",
+"uk": "Пуерто-де-Сантьяго",
+"ru": "Пуэрто-де-Сантьяго"
+},
+"in": {
+"en": "in Puerto de Santiago",
+"es": "en Puerto de Santiago",
+"uk": "у Пуерто-де-Сантьяго",
+"ru": "в Пуэрто-де-Сантьяго"
+},
+"text": {
+"en": [
+"Puerto de Santiago is a seaside town on the west coast of Tenerife, in the municipality of Santiago del Teide, right next to Los Gigantes and its famous cliffs. It grew up around a small fishing harbour and is now a lively resort with shops, restaurants, a school and a doctor's surgery. The black-sand beach of Playa de la Arena is here too, with views of La Gomera. Buyers find mostly apartments, along with houses and villas. Tenerife South airport is about 50 minutes away by car."
+],
+"es": [
+"Puerto de Santiago es una localidad costera del oeste de Tenerife, en el municipio de Santiago del Teide, junto a Los Gigantes y sus famosos acantilados. Creció alrededor de un pequeño puerto pesquero y hoy es un animado núcleo turístico con comercios, restaurantes, colegio y consultorio médico. Aquí está también la playa de la Arena, de arena negra y con vistas a La Gomera. A la venta hay sobre todo apartamentos, además de casas y villas. El aeropuerto de Tenerife Sur está a unos 50 minutos en coche."
+],
+"uk": [
+"Пуерто-де-Сантьяго — приморське містечко на західному узбережжі Тенерифе, у муніципалітеті Сантьяго-дель-Тейде, поруч із Лос-Хігантес та його знаменитими скелями. Воно виросло навколо невеликої рибальської гавані, а сьогодні це жвавий курорт із магазинами, ресторанами, школою та медичним пунктом. Тут же розташований пляж Плайя-де-ла-Арена з чорним піском і видом на Ла-Гомеру. Продаються переважно апартаменти, а також будинки та вілли. До аеропорту Тенерифе-Південь — близько 50 хвилин автомобілем."
+],
+"ru": [
+"Пуэрто-де-Сантьяго — приморский городок на западном побережье Тенерифе, в муниципалитете Сантьяго-дель-Тейде, рядом с Лос-Хигантес и его знаменитыми скалами. Он вырос вокруг небольшой рыбацкой гавани, а сегодня это оживлённый курорт с магазинами, ресторанами, школой и медицинским пунктом. Здесь же находится пляж Плайя-де-ла-Арена с чёрным песком и видом на Ла-Гомеру. Продаются в основном апартаменты, а также дома и виллы. До аэропорта Тенерифе-Юг — около 50 минут на машине."
+]
+}
 }
 ]

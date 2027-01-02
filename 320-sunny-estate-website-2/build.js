@@ -226,7 +226,7 @@ function footer(lang, depth) {
       <div><h2>${esc(t.footer.contact)}</h2>${contactLinks(lang)}${cfg.officeAddress ? `<p>${esc(cfg.officeAddress)}</p>` : ''}</div>
       <div><h2>${esc(t.langPicker)}</h2><ul>${LANGS.map((l) => `<li><a href="${up(depth)}${l}/index.html" lang="${l}">${LANG_NAMES[l]}</a></li>`).join('')}</ul></div>
     </div>
-    <div class="footer-bottom"><span>© 2026 ${esc(cfg.brand)}. ${esc(t.footer.rights)}</span><span><a href="${L('privacy.html')}">${esc(t.footer.privacy)}</a> · <a href="${L('legal.html')}">${esc(t.footer.legalNotice)}</a></span></div>
+    <div class="footer-bottom"><span>© ${UPDATED.slice(0, 4)} ${esc(cfg.brand)}. ${esc(t.footer.rights)}</span><span><a href="${L('privacy.html')}">${esc(t.footer.privacy)}</a> · <a href="${L('legal.html')}">${esc(t.footer.legalNotice)}</a></span></div>
   </div>
 </footer>
 ${fl}
